@@ -33,46 +33,81 @@
 
     let texts;
     if (htmlLang.startsWith('ar') || document.documentElement.dir === 'rtl') {
-      texts = { downloadDirect: 'تنزيل مباشر', downloaded: 'تم التنزيل' };
+      texts = { downloadDirect: 'تنزيل مباشر', failed: 'تعذّر التنزيل، حاول ثانية', downloaded: 'تم التنزيل' };
     } else if (htmlLang.startsWith('es')) {
-      texts = { downloadDirect: 'Descarga directa', downloaded: 'Descargado' };
+      texts = {
+        downloadDirect: 'Descarga directa',
+        failed: 'No se pudo, reintenta',
+        downloaded: 'Descargado',
+      };
     } else if (htmlLang.startsWith('pt')) {
-      texts = { downloadDirect: 'Baixar Direto', downloaded: 'Baixado' };
+      texts = { downloadDirect: 'Baixar Direto', failed: 'Falhou, tente de novo', downloaded: 'Baixado' };
     } else if (htmlLang.startsWith('hi')) {
-      texts = { downloadDirect: 'सीधा डाउनलोड', downloaded: 'डाउनलोड हो गया' };
+      texts = { downloadDirect: 'सीधा डाउनलोड', failed: 'विफल, फिर कोशिश करें', downloaded: 'डाउनलोड हो गया' };
     } else if (htmlLang.startsWith('fr')) {
-      texts = { downloadDirect: 'Téléchargement direct', downloaded: 'Téléchargé' };
+      texts = {
+        downloadDirect: 'Téléchargement direct',
+        failed: 'Échec, réessayez',
+        downloaded: 'Téléchargé',
+      };
     } else if (htmlLang.startsWith('de')) {
-      texts = { downloadDirect: 'Direkter Download', downloaded: 'Heruntergeladen' };
+      texts = {
+        downloadDirect: 'Direkter Download',
+        failed: 'Fehlgeschlagen, erneut versuchen',
+        downloaded: 'Heruntergeladen',
+      };
     } else if (htmlLang.startsWith('it')) {
-      texts = { downloadDirect: 'Download diretto', downloaded: 'Scaricato' };
+      texts = {
+        downloadDirect: 'Download diretto',
+        failed: 'Non riuscito, riprova',
+        downloaded: 'Scaricato',
+      };
     } else if (htmlLang.startsWith('id')) {
-      texts = { downloadDirect: 'Unduhan Langsung', downloaded: 'Telah Diunduh' };
+      texts = { downloadDirect: 'Unduhan Langsung', failed: 'Gagal, coba lagi', downloaded: 'Telah Diunduh' };
     } else if (htmlLang.startsWith('ru')) {
-      texts = { downloadDirect: 'Прямое скачивание', downloaded: 'Скачано' };
+      texts = { downloadDirect: 'Прямое скачивание', failed: 'Не удалось, повторите', downloaded: 'Скачано' };
     } else if (htmlLang.startsWith('tr')) {
-      texts = { downloadDirect: 'Doğrudan İndir', downloaded: 'İndirildi' };
+      texts = { downloadDirect: 'Doğrudan İndir', failed: 'Olmadı, tekrar deneyin', downloaded: 'İndirildi' };
     } else if (htmlLang.startsWith('nl')) {
-      texts = { downloadDirect: 'Directe download', downloaded: 'Gedownload' };
+      texts = {
+        downloadDirect: 'Directe download',
+        failed: 'Mislukt, probeer opnieuw',
+        downloaded: 'Gedownload',
+      };
     } else if (htmlLang.startsWith('pl')) {
-      texts = { downloadDirect: 'Pobieranie bezpośrednie', downloaded: 'Pobrano' };
+      texts = {
+        downloadDirect: 'Pobieranie bezpośrednie',
+        failed: 'Nieudane, spróbuj ponownie',
+        downloaded: 'Pobrano',
+      };
     } else if (htmlLang.startsWith('zh')) {
-      texts = { downloadDirect: '直接下载', downloaded: '已下载' };
+      texts = { downloadDirect: '直接下载', failed: '下载失败，请重试', downloaded: '已下载' };
     } else if (htmlLang.startsWith('ja')) {
-      texts = { downloadDirect: '直接ダウンロード', downloaded: 'ダウンロード済み' };
+      texts = {
+        downloadDirect: '直接ダウンロード',
+        failed: '失敗しました。再試行',
+        downloaded: 'ダウンロード済み',
+      };
     } else if (htmlLang.startsWith('ko')) {
-      texts = { downloadDirect: '직접 다운로드', downloaded: '다운로드 완료' };
+      texts = { downloadDirect: '직접 다운로드', failed: '실패, 다시 시도', downloaded: '다운로드 완료' };
     } else if (htmlLang.startsWith('ms')) {
-      texts = { downloadDirect: 'Muat Turun Terus', downloaded: 'Telah Dimuat Turun' };
+      texts = {
+        downloadDirect: 'Muat Turun Terus',
+        failed: 'Gagal, cuba lagi',
+        downloaded: 'Telah Dimuat Turun',
+      };
     } else if (htmlLang.startsWith('vi')) {
-      texts = { downloadDirect: 'Tải xuống trực tiếp', downloaded: 'Đã tải xuống' };
+      texts = {
+        downloadDirect: 'Tải xuống trực tiếp',
+        failed: 'Không tải được, thử lại',
+        downloaded: 'Đã tải xuống',
+      };
     } else {
-      texts = { downloadDirect: 'Direct Download', downloaded: 'Downloaded' };
+      texts = { downloadDirect: 'Direct Download', failed: 'Failed, try again', downloaded: 'Downloaded' };
     }
 
     if (storedText) {
       texts.downloadDirect = storedText;
-      texts.downloaded = storedText + ' ✓';
     }
 
     return texts;
@@ -179,24 +214,68 @@
     return fileExtensions.some((ext) => text.includes(ext)) || isPdfButton(el);
   }
 
-  // دالة تغيير شكل الزر بعد التنزيل
-  function setButtonDownloadedState(dlBtn) {
-    if (!dlBtn) return;
-    dlBtn.style.backgroundColor = '#3498db'; // أزرق
-    dlBtn.dataset.downloaded = 'true';
-    dlBtn.onmouseover = () => (dlBtn.style.backgroundColor = '#2980b9');
-    dlBtn.onmouseout = () => (dlBtn.style.backgroundColor = '#3498db');
-    dlBtn.innerHTML = `
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                <path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/>
-            </svg>
-            <span>${getLang().downloaded}</span>
-        `;
+  const ICONS = {
+    ready: 'M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14',
+    done: 'M5 12.5 10 17.5 19 7',
+    failed: 'M12 7v7m0 3.5v.5',
+  };
+
+  function addStyles() {
+    if (document.getElementById('custom-wa-dl-style')) return;
+    const style = document.createElement('style');
+    style.id = 'custom-wa-dl-style';
+    style.textContent = `
+      .custom-wa-dl-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-sizing: border-box;
+        width: 100%;
+        margin-top: 6px;
+        padding: 8px 12px;
+        border: 0;
+        border-radius: 8px;
+        background: #b83a36;
+        color: #ffffff;
+        font: 600 13px 'Segoe UI', system-ui, Tahoma, sans-serif;
+        cursor: pointer;
+      }
+      .custom-wa-dl-btn:hover { filter: brightness(1.12); }
+      .custom-wa-dl-btn:disabled { opacity: 0.7; cursor: wait; }
+      .custom-wa-dl-btn[data-state='done'] { background: #146c43; }
+      .custom-wa-dl-btn[data-state='failed'] { background: #8a5300; }
+      .custom-wa-dl-btn svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  /** state: ready, done or failed */
+  function setButtonState(button, state) {
+    if (!button) return;
+    const texts = getLang();
+    const label = { ready: texts.downloadDirect, done: texts.downloaded, failed: texts.failed }[state];
+    button.dataset.state = state;
+    button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[state]}"/></svg><span></span>`;
+    button.querySelector('span').textContent = label;
   }
 
   // ---- الجزء الثاني: منطق التنزيل من القائمة السياقية (Context Menu) ----
 
+  /** Resolves to true once WhatsApp's own "download" command has been pressed. */
   function downloadViaContextMenu(fileBtn) {
+    return new Promise((resolve) => pressDownload(fileBtn, resolve));
+  }
+
+  function pressDownload(fileBtn, report) {
     const contextArrowSelector =
       '[data-testid="icon-down-context"], [aria-label="Context menu"], [aria-label="قائمة السياق"], [aria-label="Menú contextual"], [aria-label="Opciones de mensaje"], [aria-label="Menu de contexto"], [aria-label="Opções da mensagem"], [aria-label="संदेश विकल्प"]';
 
@@ -217,6 +296,7 @@
       // كبديل لو فشلنا، نضغط الملف كالمعتاد
       fileBtn.dataset.ignoreClick = 'true';
       fileBtn.click();
+      report(false);
       return;
     }
 
@@ -237,6 +317,7 @@
             // بعد ثانية، نغلق إن لم نجد التنزيل
             clearInterval(interval);
             document.body.click(); // إغلاق القائمة
+            report(false);
             return;
           }
 
@@ -281,7 +362,7 @@
                     document.querySelectorAll('.custom-wa-dl-btn').forEach((btn) => {
                       const span = btn.querySelector('span');
                       if (span) {
-                        span.textContent = btn.dataset.downloaded === 'true' ? btnText + ' ✓' : btnText;
+                        if (btn.dataset.state === 'ready') span.textContent = btnText;
                       }
                     });
                   }
@@ -289,6 +370,7 @@
               } catch (e) {}
 
               dlBtn.click();
+              report(true);
               return;
             }
           }
@@ -297,6 +379,7 @@
         // بديل لو لم نجد السهم
         fileBtn.dataset.ignoreClick = 'true';
         fileBtn.click();
+        report(false);
       }
     }, 50); // انتظار 50 ملي ثانية ليظهر السهم بعد الـ mouseover
   }
@@ -317,15 +400,9 @@
           e.stopPropagation();
           e.preventDefault();
 
-          // تحويل زر التنزيل المرافق إلى الحالة الزرقاء (تم التنزيل)
-          const parent = target.parentElement;
-          if (parent) {
-            const customBtn = parent.querySelector('.custom-wa-dl-btn');
-            setButtonDownloadedState(customBtn);
-          }
-
+          const button = target.parentElement?.querySelector('.custom-wa-dl-btn');
           // التنفيذ عبر القائمة المنسدلة
-          downloadViaContextMenu(target);
+          downloadViaContextMenu(target).then((ok) => setButtonState(button, ok ? 'done' : 'failed'));
           return;
         }
         target = target.parentElement;
@@ -337,6 +414,7 @@
   // ---- الجزء الثالث: إضافة زر التنزيل بجوار كل ملف ----
 
   function injectDownloadButtons() {
+    addStyles();
     const buttons = document.querySelectorAll('button, div[role="button"]');
     for (const btn of buttons) {
       if (btn.dataset.hasCustomDl) continue;
@@ -355,59 +433,19 @@
 
         const dlBtn = document.createElement('button');
         dlBtn.className = 'custom-wa-dl-btn';
-        dlBtn.innerHTML = `
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                        <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
-                    </svg>
-                    <span>${getLang().downloadDirect}</span>
-                `;
-        dlBtn.style.cssText = `
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    gap: 8px;
-                    background-color: #00a884;
-                    color: white;
-                    border: none;
-                    border-radius: 8px;
-                    padding: 8px 12px;
-                    margin-top: 6px;
-                    cursor: pointer;
-                    font-size: 13px;
-                    font-weight: bold;
-                    width: 100%;
-                    box-sizing: border-box;
-                    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-                    transition: all 0.2s ease-in-out;
-                `;
+        setButtonState(dlBtn, 'ready');
+        dlBtn.type = 'button';
 
-        dlBtn.onmouseover = () => (dlBtn.style.backgroundColor = '#008f6f');
-        dlBtn.onmouseout = () => (dlBtn.style.backgroundColor = '#00a884');
-
-        dlBtn.onclick = (e) => {
+        dlBtn.onclick = async (e) => {
           e.preventDefault();
           e.stopPropagation();
-
           if (dlBtn.disabled) return;
 
-          // أنيميشن بسيط للضغط
-          dlBtn.style.transform = 'scale(0.95)';
-          setTimeout(() => {
-            dlBtn.style.transform = 'scale(1)';
-          }, 150);
-
           dlBtn.disabled = true;
-          setTimeout(() => {
-            dlBtn.disabled = false;
-          }, 1500);
-
-          // تحويل الزر للون الأزرق للإشارة إلى اكتمال التنزيل
-          setTimeout(() => {
-            setButtonDownloadedState(dlBtn);
-          }, 500);
-
           // استخدام طريقة القائمة المنسدلة للتنزيل لجميع الملفات
-          downloadViaContextMenu(btn);
+          const ok = await downloadViaContextMenu(btn);
+          setButtonState(dlBtn, ok ? 'done' : 'failed');
+          dlBtn.disabled = false;
         };
 
         const parent = btn.parentElement;
@@ -441,6 +479,11 @@
   });
 
   setInterval(injectDownloadButtons, 2000);
+
+  // the toolbar popup asks whether it is looking at a page this script runs on
+  chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (message?.type === 'FILE_DOWNLOADER_STATUS') sendResponse({ ready: true });
+  });
 
   console.log('[WA PDF Downloader] تم تفعيل الإضافة وتحديثها لتعمل مع القائمة السياقية ✓');
 })();
