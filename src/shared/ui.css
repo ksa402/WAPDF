@@ -588,6 +588,35 @@ select.lang option,
   margin-top: 6px;
 }
 
+/* a long panel that has to fit the popup's 600px without scrolling */
+.dense .head {
+  padding-block: 10px 9px;
+}
+.dense .state {
+  padding-block: 7px;
+}
+.dense section {
+  padding-block: 9px;
+}
+.dense h2 {
+  margin-bottom: 6px;
+}
+.dense .chip {
+  padding-block: 5px;
+}
+.dense .actions {
+  margin-top: 0;
+}
+.dense summary {
+  padding-block: 9px;
+}
+.dense main {
+  padding-bottom: 4px;
+}
+.dense .foot {
+  padding-block: 8px;
+}
+
 /* ---------- footer ---------- */
 .foot {
   display: flex;

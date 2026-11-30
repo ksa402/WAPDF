@@ -120,7 +120,7 @@
     const role = el.getAttribute('role');
     const tag = el.tagName;
     if (tag !== 'BUTTON' && role !== 'button') return false;
-    const text = el.innerText || el.textContent || '';
+    const text = el.textContent || '';
     return text.includes('PDF') && text.toLowerCase().includes('.pdf');
   }
 
@@ -210,7 +210,7 @@
     ];
     if (ignoredKeywords.some((keyword) => ariaLabel.includes(keyword))) return false;
 
-    const text = (el.innerText || el.textContent || '').toLowerCase();
+    const text = (el.textContent || '').toLowerCase();
     return fileExtensions.some((ext) => text.includes(ext)) || isPdfButton(el);
   }
 
@@ -414,8 +414,12 @@
   // ---- الجزء الثالث: إضافة زر التنزيل بجوار كل ملف ----
 
   function injectDownloadButtons() {
+    // files live in the open chat; the rest of WhatsApp does not need searching
+    const area =
+      document.getElementById('main') || (document.getElementById('pane-side') ? null : document.body);
+    if (!area) return;
     addStyles();
-    const buttons = document.querySelectorAll('button, div[role="button"]');
+    const buttons = area.querySelectorAll('button, div[role="button"]');
     for (const btn of buttons) {
       if (btn.dataset.hasCustomDl) continue;
 
@@ -458,27 +462,20 @@
 
   // ---- الجزء الرابع: مراقبة التغييرات في واتساب ----
 
-  const observer = new MutationObserver(function (mutations) {
-    let shouldInject = false;
+  // WhatsApp changes its page many times a second: search once per burst of changes
+  let pending = false;
 
-    for (const mutation of mutations) {
-      for (const node of mutation.addedNodes) {
-        if (node.nodeType !== 1) continue;
-        shouldInject = true;
-      }
-    }
-
-    if (shouldInject) {
+  function onPageChange() {
+    if (pending) return;
+    pending = true;
+    setTimeout(() => {
+      pending = false;
       injectDownloadButtons();
-    }
-  });
+    }, 400);
+  }
 
-  observer.observe(document.body, {
-    childList: true,
-    subtree: true,
-  });
-
-  setInterval(injectDownloadButtons, 2000);
+  new MutationObserver(onPageChange).observe(document.body, { childList: true, subtree: true });
+  onPageChange();
 
   // the toolbar popup asks whether it is looking at a page this script runs on
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {

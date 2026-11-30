@@ -1,14 +1,10 @@
 ## الجديد
 
-- تصميم موحد جديد، بالعربية والإنجليزية، ويتبع الوضع الفاتح أو الداكن في جهازك.
-- نافذة جديدة تشرح الإضافة وتبين هل تعمل على الصفحة.
-- إصلاح: الزر لا يقول "تم التنزيل" إلا إذا ضُغط أمر التنزيل فعلاً.
+- أخف على الواتساب: البحث عن الملفات صار في المحادثة المفتوحة فقط ومرات أقل.
 
 ## What's new
 
-- New shared design, in Arabic and English, following your light or dark system theme.
-- A new popup explains the extension and shows whether it is working.
-- Fixed: the button says downloaded only when the download command was really pressed.
+- Lighter on WhatsApp: files are searched for in the open chat only, and less often.
 
 ## التثبيت
 
