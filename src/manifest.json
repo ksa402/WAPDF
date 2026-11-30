@@ -8,17 +8,11 @@
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
-  "permissions": [
-    "downloads"
-  ],
+  "permissions": ["downloads"],
   "content_scripts": [
     {
-      "matches": [
-        "https://web.whatsapp.com/*"
-      ],
-      "js": [
-        "content/content.js"
-      ],
+      "matches": ["https://web.whatsapp.com/*"],
+      "js": ["content/content.js"],
       "run_at": "document_idle"
     }
   ]
