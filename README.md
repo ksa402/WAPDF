@@ -18,7 +18,7 @@ Adds a direct download button to documents in WhatsApp Web, without opening the 
 ## Features
 
 - One shared design in Arabic and English, light or dark with your system
-- Download button on PDF, Office, archive, text and APK files
+- Download button on every document (PDF, Office, archives and more), whatever the WhatsApp language
 - Marks files you have downloaded, and says so when a download fails
 - Button labels follow the WhatsApp interface language
 

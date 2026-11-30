@@ -12,27 +12,15 @@
   // هذا يضمن التنزيل النظيف لكافة أنواع الملفات دون فتح العارض.
   // ============================================================
 
-  const fileExtensions = [
-    '.pdf',
-    '.doc',
-    '.docx',
-    '.xls',
-    '.xlsx',
-    '.ppt',
-    '.pptx',
-    '.zip',
-    '.rar',
-    '.apk',
-    '.txt',
-    '.csv',
-  ];
+  // earlier versions kept the menu's own wording here and showed it on the button
+  localStorage.removeItem('wa_pdf_dl_text');
 
+  /** Our button's wording, in WhatsApp's interface language. */
   function getLang() {
-    const storedText = localStorage.getItem('wa_pdf_dl_text');
     const htmlLang = (document.documentElement.lang || navigator.language || '').toLowerCase();
 
     let texts;
-    if (htmlLang.startsWith('ar') || document.documentElement.dir === 'rtl') {
+    if (htmlLang.startsWith('ar')) {
       texts = { downloadDirect: 'تنزيل مباشر', failed: 'تعذّر التنزيل، حاول ثانية', downloaded: 'تم التنزيل' };
     } else if (htmlLang.startsWith('es')) {
       texts = {
@@ -106,113 +94,33 @@
       texts = { downloadDirect: 'Direct Download', failed: 'Failed, try again', downloaded: 'Downloaded' };
     }
 
-    if (storedText) {
-      texts.downloadDirect = storedText;
-    }
-
     return texts;
   }
 
-  // ---- الجزء الأول: التعرف على الملفات واعتراض النقر ----
+  // ---- الجزء الأول: التعرف على الملفات ----
+  // WhatsApp translates its words but not the technical names on its elements, so only those are used.
 
-  function isPdfButton(el) {
-    if (!el) return false;
-    const role = el.getAttribute('role');
-    const tag = el.tagName;
-    if (tag !== 'BUTTON' && role !== 'button') return false;
-    const text = el.textContent || '';
-    return text.includes('PDF') && text.toLowerCase().includes('.pdf');
+  const CARD = '[data-testid="document-thumb"]';
+  const MESSAGE = '[data-id], [role="row"]';
+  const FILE_NAME = /\.(pdf|docx?|xlsx?|pptx?|zip|rar|7z|apk|txt|csv)$/i;
+  const PDF_NAME = /\.pdf$/i;
+
+  /** A file name shown inside the element, such as "report.pdf". */
+  function showsFileName(el, pattern) {
+    return [el, ...el.querySelectorAll('span, div')].some((node) => pattern.test(node.textContent.trim()));
   }
 
-  function isFileButton(el) {
-    if (!el) return false;
-    const role = el.getAttribute('role');
-    const tag = el.tagName;
-    if (tag !== 'BUTTON' && role !== 'button') return false;
-
-    const ariaLabel = (el.getAttribute('aria-label') || '').toLowerCase();
-    // استبعاد الأزرار العادية بمختلف اللغات
-    const ignoredKeywords = [
-      'play',
-      'تشغيل',
-      'reproduzir',
-      'tocar',
-      'reproducir',
-      'चलाएं',
-      'lire',
-      'abspielen',
-      'riproduci',
-      'putar',
-      'воспроизвести',
-      'oynat',
-      'afspelen',
-      'odtwórz',
-      '播放',
-      '再生',
-      '재생',
-      'mainkan',
-      'phát',
-      'pause',
-      'إيقاف',
-      'pausar',
-      'रोकें',
-      'anhalten',
-      'pausa',
-      'jeda',
-      'пауза',
-      'duraklat',
-      'pauze',
-      'wstrzymaj',
-      '暂停',
-      '暫停',
-      '一時停止',
-      '일시 정지',
-      'tạm dừng',
-      'image',
-      'صورة',
-      'imagem',
-      'foto',
-      'imagen',
-      'फ़ोटो',
-      'चित्र',
-      'bild',
-      'immagine',
-      'gambar',
-      'изображение',
-      'fotoğraf',
-      'resim',
-      'afbeelding',
-      'obraz',
-      '图片',
-      '照片',
-      '画像',
-      '사진',
-      'imej',
-      'hình ảnh',
-      'sticker',
-      'ملصق',
-      'figurinha',
-      'autocolante',
-      'pegatina',
-      'स्टिकर',
-      'autocollant',
-      'aufkleber',
-      'adesivo',
-      'stiker',
-      'стикер',
-      'çıkartma',
-      'naklejka',
-      '贴纸',
-      'ステッカー',
-      '스티커',
-      'pelekat',
-      'nhãn dán',
-    ];
-    if (ignoredKeywords.some((keyword) => ariaLabel.includes(keyword))) return false;
-
-    const text = (el.textContent || '').toLowerCase();
-    return fileExtensions.some((ext) => text.includes(ext)) || isPdfButton(el);
+  function isFileCard(el) {
+    if (!el?.matches('button, [role="button"]')) return false;
+    if (el.matches(CARD)) return true;
+    // in case WhatsApp renames the card: a clickable block in a message that shows a file name
+    if (!el.closest(MESSAGE) || el.closest(CARD) || el.querySelector(CARD)) return false;
+    return showsFileName(el, FILE_NAME);
   }
+
+  const isPdfCard = (el) =>
+    isFileCard(el) &&
+    Boolean(el.querySelector('[data-testid="document-PDF-icon"]') || showsFileName(el, PDF_NAME));
 
   const ICONS = {
     ready: 'M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14',
@@ -270,118 +178,63 @@
 
   // ---- الجزء الثاني: منطق التنزيل من القائمة السياقية (Context Menu) ----
 
-  /** Resolves to true once WhatsApp's own "download" command has been pressed. */
-  function downloadViaContextMenu(fileBtn) {
-    return new Promise((resolve) => pressDownload(fileBtn, resolve));
+  // the small arrow that opens a message's menu
+  const MENU_ARROW = '[data-testid="icon-down-context"], [data-icon="down-context"]';
+
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  /** Looks every 50ms until something is found or the tries run out. */
+  async function until(find, tries) {
+    for (let i = 0; i < tries; i++) {
+      await wait(50);
+      const found = find();
+      if (found) return found;
+    }
+    return null;
   }
 
-  function pressDownload(fileBtn, report) {
-    const contextArrowSelector =
-      '[data-testid="icon-down-context"], [aria-label="Context menu"], [aria-label="قائمة السياق"], [aria-label="Menú contextual"], [aria-label="Opciones de mensaje"], [aria-label="Menu de contexto"], [aria-label="Opções da mensagem"], [aria-label="संदेश विकल्प"]';
+  /** WhatsApp's "download" command in an open menu, recognised by the name of its icon. */
+  function findDownloadItem() {
+    for (const menu of document.querySelectorAll('[role="menu"]')) {
+      const old = menu.querySelector('[data-testid="mi-download"]');
+      if (old) return old;
+      const icon = [...menu.querySelectorAll('svg > title, [data-icon]')].find((node) =>
+        /^(wds-)?(ic-)?download$/.test(node.getAttribute('data-icon') || node.textContent.trim()),
+      );
+      const item = icon?.closest('[role="menuitem"], li, button, [role="button"]');
+      if (item && menu.contains(item)) return item;
+    }
+    return null;
+  }
 
-    // البحث عن فقاعة الرسالة التي تحتوي على الملف
-    let messageEl = fileBtn.closest('[data-id]') || fileBtn.closest('[role="row"]');
-    if (!messageEl) {
-      let current = fileBtn;
-      while (current && current !== document.body) {
-        if (current.querySelector(contextArrowSelector)) {
-          messageEl = current;
-          break;
-        }
-        current = current.parentElement;
+  /** Resolves to true once WhatsApp's own "download" command has been pressed. */
+  async function downloadViaContextMenu(card) {
+    const message = card.closest(MESSAGE);
+    if (message) {
+      // the arrow appears when the pointer is over the message
+      for (const type of ['mouseover', 'mouseenter']) {
+        card.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true }));
+      }
+      const arrow = await until(() => message.querySelector(MENU_ARROW), 6);
+      // without the arrow, a right click asks for the same menu
+      if (arrow) arrow.click();
+      else card.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+
+      const item = await until(findDownloadItem, 20);
+      if (item) {
+        item.click();
+        return true;
+      }
+      if (arrow) {
+        document.body.click(); // close the menu
+        return false;
       }
     }
 
-    if (!messageEl) {
-      // كبديل لو فشلنا، نضغط الملف كالمعتاد
-      fileBtn.dataset.ignoreClick = 'true';
-      fileBtn.click();
-      report(false);
-      return;
-    }
-
-    // إرسال حدث تمرير الماوس لأن سهم القائمة قد يكون مخفياً
-    messageEl.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, cancelable: true }));
-    messageEl.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true, cancelable: true }));
-
-    setTimeout(() => {
-      let contextArrow = messageEl.querySelector(contextArrowSelector);
-      if (contextArrow) {
-        // فتح القائمة
-        contextArrow.click();
-
-        let attempts = 0;
-        const interval = setInterval(() => {
-          attempts++;
-          if (attempts > 20) {
-            // بعد ثانية، نغلق إن لم نجد التنزيل
-            clearInterval(interval);
-            document.body.click(); // إغلاق القائمة
-            report(false);
-            return;
-          }
-
-          // القائمة تفتح كعنصر منفصل [role="menu"]
-          const menus = document.querySelectorAll('[role="menu"]');
-          for (const menu of menus) {
-            // 1. البحث باستخدام data-testid (المعيار الأساسي)
-            let dlBtn = menu.querySelector('li[data-testid="mi-download"]');
-
-            // 2. البحث باستخدام أيقونة التنزيل (تدعم جميع اللغات بفضل ic-download)
-            if (!dlBtn) {
-              const svgs = menu.querySelectorAll('svg');
-              for (const svg of svgs) {
-                const title = svg.querySelector('title');
-                if (title && title.textContent === 'ic-download') {
-                  // العثور على العنصر القابل للنقر (الأب)
-                  dlBtn =
-                    svg.closest('li, [role="menuitem"], button, div[role="button"]') || svg.parentElement;
-                  break;
-                }
-              }
-            }
-
-            // 3. طريقة احتياطية أخيرة بالنصوص
-            if (!dlBtn) {
-              const fallbackSelector =
-                'button[aria-label="Download"], button[aria-label="تنزيل"], button[aria-label="Baixar"], button[aria-label="Descargar"], button[aria-label="डाउनलोड"], button[aria-label="डाउनलोड करें"], button[aria-label="Télécharger"], button[aria-label="Herunterladen"], button[aria-label="Scarica"], button[aria-label="Unduh"], button[aria-label="Скачать"], button[aria-label="İndir"], button[aria-label="Downloaden"], button[aria-label="Pobierz"], button[aria-label="下载"], button[aria-label="下載"], button[aria-label="ダウンロード"], button[aria-label="다운로드"], button[aria-label="Muat turun"], button[aria-label="Tải xuống"]';
-              dlBtn = menu.querySelector(fallbackSelector);
-            }
-
-            if (dlBtn) {
-              clearInterval(interval);
-
-              // التعلم الذاتي للغة: استخراج نص زر التنزيل وحفظه
-              try {
-                let btnText = dlBtn.innerText || dlBtn.textContent || '';
-                btnText = btnText.replace(/ic-download/gi, '').trim();
-                if (btnText && btnText.length > 1 && btnText.length < 30) {
-                  if (localStorage.getItem('wa_pdf_dl_text') !== btnText) {
-                    localStorage.setItem('wa_pdf_dl_text', btnText);
-                    // التحديث الفوري لجميع الأزرار في الصفحة
-                    document.querySelectorAll('.custom-wa-dl-btn').forEach((btn) => {
-                      const span = btn.querySelector('span');
-                      if (span) {
-                        if (btn.dataset.state === 'ready') span.textContent = btnText;
-                      }
-                    });
-                  }
-                }
-              } catch (e) {}
-
-              dlBtn.click();
-              report(true);
-              return;
-            }
-          }
-        }, 50);
-      } else {
-        // بديل لو لم نجد السهم
-        fileBtn.dataset.ignoreClick = 'true';
-        fileBtn.click();
-        report(false);
-      }
-    }, 50); // انتظار 50 ملي ثانية ليظهر السهم بعد الـ mouseover
+    // كبديل لو فشلنا، نضغط الملف كالمعتاد
+    card.dataset.ignoreClick = 'true';
+    card.click();
+    return false;
   }
 
   // اعتراض النقر اليدوي على بطاقة PDF أو غيرها (إن استلزم)
@@ -391,7 +244,7 @@
       let target = e.target;
 
       while (target && target !== document.body) {
-        if (isPdfButton(target)) {
+        if (isPdfCard(target)) {
           if (target.dataset.ignoreClick) {
             delete target.dataset.ignoreClick;
             return;
@@ -432,7 +285,7 @@
         continue;
       }
 
-      if (isFileButton(btn)) {
+      if (isFileCard(btn)) {
         btn.dataset.hasCustomDl = 'true';
 
         const dlBtn = document.createElement('button');
