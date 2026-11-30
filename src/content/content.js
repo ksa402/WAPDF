@@ -31,7 +31,7 @@
     const storedText = localStorage.getItem('wa_pdf_dl_text');
     const htmlLang = (document.documentElement.lang || navigator.language || '').toLowerCase();
 
-    let texts = {};
+    let texts;
     if (htmlLang.startsWith('ar') || document.documentElement.dir === 'rtl') {
       texts = { downloadDirect: 'تنزيل مباشر', downloaded: 'تم التنزيل' };
     } else if (htmlLang.startsWith('es')) {
