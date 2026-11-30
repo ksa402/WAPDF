@@ -1,34 +1,76 @@
-# WhatsApp Web PDF Viewer Bypass
+<div align="center">
 
-A Chrome extension that bypasses the built-in WhatsApp Web PDF viewer and forces direct downloads of PDF files (and other document types) directly to your computer.
+<img src="src/icons/icon128.png" width="96" alt="">
+
+# WhatsApp Web File Downloader
+
+Adds a direct download button to documents in WhatsApp Web, without opening the viewer.
+
+[![Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-Install-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/kbjgdphjagkijdfkidenhoogajcjffjc)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-FFDD00?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/ksa402)
+
+</div>
+
+> **بالعربية:** زر تنزيل مباشر لملفات PDF والمستندات في واتساب ويب دون فتح العارض.
 
 ![Screenshot](docs/screenshot.png)
 
 ## Features
-- **Auto Download**: Skips the WhatsApp PDF viewer when clicking on PDF files.
-- **Support for Arabic & English**: Identifies the download button based on multiple languages.
-- **Smart Tracking**: Ensures files aren't downloaded multiple times from a single click.
-- **Visual Feedback**: Modifies the file item interface to show it has been downloaded (green background).
-- **Supports Multiple File Types**: Primarily targets PDFs but also provides support for other file types that WhatsApp Web attempts to preview.
 
-## Installation
+- Download button on PDF, Office, archive, text and APK files
+- Marks files you have already downloaded
+- Button labels follow the WhatsApp interface language
 
-1. Clone or download this repository.
-2. Open Google Chrome and go to `chrome://extensions/`.
-3. Enable **Developer mode** in the top right corner.
-4. Click on **Load unpacked** and select the directory of this extension.
+## Install
 
-## Project Structure
+Get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/kbjgdphjagkijdfkidenhoogajcjffjc).
 
-```text
-├── manifest.json
-├── src/       # Content script
-├── icons/     # Extension icons
-└── docs/      # Screenshot
-```
+To run it from source:
+
+1. Clone this repository.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Choose **Load unpacked** and select the `src` folder.
+
+> The code here may be newer than the version in the store.
 
 ## Usage
-Simply open WhatsApp Web, and click on any PDF file. The extension will automatically download the file instead of opening it in the preview overlay.
+
+1. Open [WhatsApp Web](https://web.whatsapp.com).
+2. Press the download button under a document.
+
+## Permissions and privacy
+
+| Access | Why |
+| --- | --- |
+| `web.whatsapp.com` | Runs only on WhatsApp Web |
+
+The extension makes no network requests of its own.
+
+## Project structure
+
+```text
+src/                 # the extension itself
+├── manifest.json
+├── content/         # scripts and styles that run on the page
+├── icons/           # extension icons
+tools/package.py     # builds the store upload
+```
+
+## Development
+
+```sh
+npm install
+npm run lint
+npm run format
+npm run package    # creates dist/<name>-<version>.zip
+```
+
+## Support
+
+If this saves you time, you can [buy me a coffee](https://buymeacoffee.com/ksa402).
+
+This is an independent project, not affiliated with or endorsed by WhatsApp or Meta.
 
 ## License
+
 [MIT](LICENSE)
