@@ -2,7 +2,7 @@
 
 A Chrome extension that bypasses the built-in WhatsApp Web PDF viewer and forces direct downloads of PDF files (and other document types) directly to your computer.
 
-![Screenshot](screenshot.png)
+![Screenshot](docs/screenshot.png)
 
 ## Features
 - **Auto Download**: Skips the WhatsApp PDF viewer when clicking on PDF files.
@@ -17,6 +17,15 @@ A Chrome extension that bypasses the built-in WhatsApp Web PDF viewer and forces
 2. Open Google Chrome and go to `chrome://extensions/`.
 3. Enable **Developer mode** in the top right corner.
 4. Click on **Load unpacked** and select the directory of this extension.
+
+## Project Structure
+
+```text
+├── manifest.json
+├── src/       # Content script
+├── icons/     # Extension icons
+└── docs/      # Screenshot
+```
 
 ## Usage
 Simply open WhatsApp Web, and click on any PDF file. The extension will automatically download the file instead of opening it in the preview overlay.
