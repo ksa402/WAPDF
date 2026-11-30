@@ -1,3 +1,7 @@
+/**
+ * WhatsApp Web File Downloader: content script.
+ */
+
 (function () {
     'use strict';
 
