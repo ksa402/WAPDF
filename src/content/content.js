@@ -55,7 +55,23 @@
     } else if (htmlLang.startsWith('pt')) {
       texts = { downloadDirect: 'Baixar Direto', failed: 'Falhou, tente de novo', downloaded: 'Baixado' };
     } else if (htmlLang.startsWith('hi')) {
-      texts = { downloadDirect: 'सीधा डाउनलोड', failed: 'विफल, फिर कोशिश करें', downloaded: 'डाउनलोड हो गया' };
+      texts = {
+        downloadDirect: 'सीधा डाउनलोड',
+        failed: 'नहीं हुआ, फिर कोशिश करें',
+        downloaded: 'डाउनलोड हो गया',
+      };
+    } else if (htmlLang.startsWith('bn')) {
+      texts = {
+        downloadDirect: 'সরাসরি ডাউনলোড',
+        failed: 'হয়নি, আবার চেষ্টা করুন',
+        downloaded: 'ডাউনলোড হয়েছে',
+      };
+    } else if (htmlLang.startsWith('ur')) {
+      texts = {
+        downloadDirect: 'براہِ راست ڈاؤن لوڈ',
+        failed: 'نہیں ہوا، دوبارہ کوشش کریں',
+        downloaded: 'ڈاؤن لوڈ ہو گیا',
+      };
     } else if (htmlLang.startsWith('fr')) {
       texts = {
         downloadDirect: 'Téléchargement direct',
@@ -367,6 +383,33 @@
       saved: 'Done',
       failed: 'Failed, try again',
     },
+    hi: {
+      expired: 'WhatsApp सर्वर से हट चुकी है। फ़ोन खोलकर फिर कोशिश करें',
+      image: 'फ़ोटो डाउनलोड करें',
+      files: 'हर फ़ोटो अलग डाउनलोड करें',
+      zip: 'सब एक zip में डाउनलोड करें',
+      busy: 'डाउनलोड हो रहा है',
+      saved: 'हो गया',
+      failed: 'नहीं हुआ, फिर कोशिश करें',
+    },
+    bn: {
+      expired: 'WhatsApp সার্ভার থেকে মুছে গেছে। ফোন খুলে আবার চেষ্টা করুন',
+      image: 'ছবি ডাউনলোড করুন',
+      files: 'প্রতিটি ছবি আলাদা ডাউনলোড করুন',
+      zip: 'সব একটি zip-এ ডাউনলোড করুন',
+      busy: 'ডাউনলোড হচ্ছে',
+      saved: 'হয়েছে',
+      failed: 'হয়নি, আবার চেষ্টা করুন',
+    },
+    ur: {
+      expired: 'واٹس ایپ سرور سے حذف ہو چکی ہے۔ فون کھول کر دوبارہ کوشش کریں',
+      image: 'تصویر ڈاؤن لوڈ کریں',
+      files: 'ہر تصویر الگ ڈاؤن لوڈ کریں',
+      zip: 'سب ایک zip میں ڈاؤن لوڈ کریں',
+      busy: 'ڈاؤن لوڈ ہو رہا ہے',
+      saved: 'ہو گیا',
+      failed: 'نہیں ہوا، دوبارہ کوشش کریں',
+    },
     fr: {
       expired: 'Supprimée des serveurs. Ouvrez le téléphone, réessayez',
       image: "Télécharger l'image",
@@ -437,14 +480,6 @@
       busy: 'Mengunduh',
       saved: 'Selesai',
       failed: 'Gagal, coba lagi',
-    },
-    hi: {
-      image: 'तस्वीर डाउनलोड करें',
-      files: 'हर तस्वीर अलग',
-      zip: 'सब zip में',
-      busy: 'डाउनलोड हो रहा है',
-      saved: 'हो गया',
-      failed: 'विफल, फिर कोशिश करें',
     },
     zh: {
       image: '下载图片',

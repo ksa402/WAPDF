@@ -1,5 +1,6 @@
 ## الجديد
 
+- دعم ثلاث لغات جديدة: **البنغالية والهندية والأردية** (النافذة والأزرار داخل الصفحة، والأردية من اليمين لليسار).
 - خيار لإطفاء الإضافة تماماً من نافذتها (بدون أزرار وبدون أي تدخل في واتساب).
 - الوصف صار يذكر الصور والألبومات، ويوضح أن الإضافة **مجانية تماماً** ومفتوحة المصدر.
 - أزرار الألبوم صارت داخل فقاعة الرسالة بعرض الألبوم نفسه بدل عرض الشاشة كلها، ورمز الملف المضغوط صار 📦.
@@ -19,6 +20,7 @@
 
 ## What's new
 
+- Three new languages: **Bengali, Hindi and Urdu** (popup and on-page text; Urdu reads right to left).
 - An option to switch the extension off completely from its popup (no buttons, no changes to WhatsApp).
 - The description now mentions pictures and albums, and says the extension is **completely free** and open source.
 - The album buttons now sit inside the message bubble, as wide as the album instead of the whole screen, and the zip icon is 📦.
