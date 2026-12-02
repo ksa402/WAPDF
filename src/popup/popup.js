@@ -1,10 +1,10 @@
 /**
- * WhatsApp Web File Downloader: toolbar popup.
+ * WhatsApp Web PDF Viewer Bypass: toolbar popup.
  */
 
 const WORDS = {
   ar: {
-    title: 'تنزيل ملفات واتساب',
+    title: 'تجاوز عارض PDF',
     purpose: 'تنزيل المستندات بدون فتح العارض',
     stateOn: 'يعمل في هذه الصفحة',
     stateAway: 'افتح واتساب ويب',
@@ -15,7 +15,7 @@ const WORDS = {
     open: 'فتح واتساب ويب',
   },
   en: {
-    title: 'WhatsApp File Downloader',
+    title: 'PDF Viewer Bypass',
     purpose: 'Save documents without opening the viewer',
     stateOn: 'Working on this page',
     stateAway: 'Open WhatsApp Web',

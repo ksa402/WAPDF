@@ -1,5 +1,5 @@
 /**
- * WhatsApp Web File Downloader: content script.
+ * WhatsApp Web PDF Viewer Bypass: content script.
  */
 
 (function () {
@@ -335,5 +335,5 @@
     if (message?.type === 'FILE_DOWNLOADER_STATUS') sendResponse({ ready: true });
   });
 
-  console.log('[WA PDF Downloader] تم تفعيل الإضافة وتحديثها لتعمل مع القائمة السياقية ✓');
+  console.log('[WA PDF Viewer Bypass] تم تفعيل الإضافة وتحديثها لتعمل مع القائمة السياقية ✓');
 })();

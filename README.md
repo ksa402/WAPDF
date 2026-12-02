@@ -2,7 +2,7 @@
 
 <img src="src/icons/icon128.png" width="96" alt="">
 
-# WhatsApp Web File Downloader
+# WhatsApp Web PDF Viewer Bypass
 
 Adds a direct download button to documents in WhatsApp Web, without opening the viewer.
 

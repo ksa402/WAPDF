@@ -1,11 +1,13 @@
 ## الجديد
 
+- رجع اسم الإضافة: **WhatsApp Web PDF Viewer Bypass**.
 - التعرف على الملفات وأمر التنزيل لم يعد يعتمد على أي نص مترجم، فيعمل مهما كانت لغة الواتساب.
 - إصلاح: زر الإضافة يحتفظ بنصه ولا يأخذ نص قائمة الواتساب.
 - أخف على الواتساب: البحث عن الملفات صار في المحادثة المفتوحة فقط ومرات أقل.
 
 ## What's new
 
+- The extension is named **WhatsApp Web PDF Viewer Bypass** again.
 - Files and the download command are found without any translated text, so every WhatsApp language works.
 - Fixed: the button keeps its own wording instead of copying WhatsApp's menu.
 - Lighter on WhatsApp: files are searched for in the open chat only, and less often.
