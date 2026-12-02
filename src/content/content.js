@@ -15,9 +15,30 @@
   // earlier versions kept the menu's own wording here and showed it on the button
   localStorage.removeItem('wa_pdf_dl_text');
 
-  /** Our button's wording, in WhatsApp's interface language. */
+  // the language picked in the toolbar popup wins over WhatsApp's own language
+  let chosenLang = '';
+  const pageLanguage = () =>
+    (chosenLang || document.documentElement.lang || navigator.language || '').toLowerCase();
+  chrome.storage.local.get({ uiLang: '' }).then((saved) => {
+    chosenLang = saved.uiLang || '';
+    if (chosenLang) refreshButtons();
+  });
+  chrome.storage.onChanged.addListener((changes) => {
+    if (!changes.uiLang) return;
+    chosenLang = changes.uiLang.newValue || '';
+    refreshButtons();
+  });
+
+  /** Take our buttons away so the next pass draws them again in the new language. */
+  function refreshButtons() {
+    for (const button of document.querySelectorAll('.custom-wa-dl-btn')) button.remove();
+    for (const el of document.querySelectorAll('[data-has-custom-dl]')) delete el.dataset.hasCustomDl;
+    onPageChange();
+  }
+
+  /** Our button's wording, in the language chosen in the popup, else WhatsApp's interface language. */
   function getLang() {
-    const htmlLang = (document.documentElement.lang || navigator.language || '').toLowerCase();
+    const htmlLang = pageLanguage();
 
     let texts;
     if (htmlLang.startsWith('ar')) {
@@ -444,7 +465,7 @@
     },
   };
   const pictureWords = () => {
-    const lang = (document.documentElement.lang || navigator.language || '').slice(0, 2).toLowerCase();
+    const lang = pageLanguage().slice(0, 2);
     return PICTURE_WORDS[lang] || PICTURE_WORDS.en;
   };
 
@@ -529,10 +550,12 @@
     button.type = 'button';
     if (kind) button.dataset.kind = kind;
     const words = pictureWords();
+    // a small picture of what the button does: separate pictures, or one zip
+    const icon = { files: '🔳', zip: '🗜️' }[kind];
     const show = (state, text) => {
       button.dataset.state = state;
       button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[state === 'done' ? 'done' : state === 'failed' ? 'failed' : 'ready']}"/></svg><span></span>`;
-      button.querySelector('span').textContent = text;
+      button.querySelector('span').textContent = icon ? `${icon} ${text}` : text;
     };
     show('ready', label);
     button.onclick = async (e) => {
