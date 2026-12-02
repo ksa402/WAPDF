@@ -322,6 +322,7 @@
 
   const PICTURE_WORDS = {
     ar: {
+      expired: 'محذوفة من خوادم واتساب. افتح الجوال ثم حاول ثانية',
       image: 'تنزيل الصورة',
       files: 'تنزيل كل صورة لحالها',
       zip: 'تنزيل الكل في ملف مضغوط',
@@ -330,6 +331,7 @@
       failed: 'تعذّر التنزيل، حاول ثانية',
     },
     en: {
+      expired: 'Deleted from WhatsApp servers. Open the phone, then try again',
       image: 'Download picture',
       files: 'Download each picture',
       zip: 'Download all as a zip',
@@ -338,6 +340,7 @@
       failed: 'Failed, try again',
     },
     fr: {
+      expired: 'Supprimée des serveurs. Ouvrez le téléphone, réessayez',
       image: "Télécharger l'image",
       files: 'Télécharger chaque image',
       zip: 'Tout en un zip',
@@ -346,6 +349,7 @@
       failed: 'Échec, réessayez',
     },
     es: {
+      expired: 'Borrada de los servidores. Abre el teléfono y reintenta',
       image: 'Descargar imagen',
       files: 'Descargar cada imagen',
       zip: 'Todo en un zip',
@@ -354,6 +358,7 @@
       failed: 'No se pudo, reintenta',
     },
     pt: {
+      expired: 'Apagada dos servidores. Abra o celular e tente de novo',
       image: 'Baixar imagem',
       files: 'Baixar cada imagem',
       zip: 'Tudo em um zip',
@@ -362,6 +367,7 @@
       failed: 'Falhou, tente de novo',
     },
     de: {
+      expired: 'Vom Server gelöscht. Handy öffnen und erneut versuchen',
       image: 'Bild herunterladen',
       files: 'Jedes Bild einzeln',
       zip: 'Alle als ZIP',
@@ -378,6 +384,7 @@
       failed: 'Non riuscito, riprova',
     },
     tr: {
+      expired: 'Sunucudan silinmiş. Telefonu açıp tekrar deneyin',
       image: 'Resmi indir',
       files: 'Her resmi ayrı indir',
       zip: 'Hepsi zip olarak',
@@ -386,6 +393,7 @@
       failed: 'Olmadı, tekrar deneyin',
     },
     ru: {
+      expired: 'Удалено с серверов. Откройте телефон и повторите',
       image: 'Скачать фото',
       files: 'Скачать каждое фото',
       zip: 'Всё в zip',
@@ -394,6 +402,7 @@
       failed: 'Не удалось, повторите',
     },
     id: {
+      expired: 'Dihapus dari server. Buka ponsel lalu coba lagi',
       image: 'Unduh gambar',
       files: 'Unduh tiap gambar',
       zip: 'Semua dalam zip',
@@ -540,7 +549,7 @@
         const when = new Date(result.time).toLocaleString();
         show('done', result.count > 1 ? `${words.saved} (${result.count}) · ${when}` : words.saved);
       } else {
-        show('failed', words.failed);
+        show('failed', result.error === 'expired' ? words.expired || PICTURE_WORDS.en.expired : words.failed);
       }
       button.disabled = false;
     };

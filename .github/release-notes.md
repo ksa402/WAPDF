@@ -1,5 +1,7 @@
 ## الجديد
 
+- الصور القديمة التي حُذفت من خوادم واتساب: الإضافة تطلب من الجوال رفعها من جديد وتنتظر وتعيد المحاولة (يجب أن يكون الجوال متصلاً). إن لم تتوفر تظهر رسالة واضحة.
+- أسماء الملفات (الصور المنفردة والملف المضغوط وما بداخله) تبدأ باسم المرسل أو آخر 4 أرقام من رقمه، ثم التاريخ والوقت.
 - إصلاح: تنزيل الألبوم كان يحاول تنزيل رسالة الألبوم نفسها (بلا صورة) فيفشل؛ الآن يجد الصور الأصلية الفعلية ويحمّلها.
 - دعم الصور: زر تنزيل تحت كل صورة، وتحت كل مجموعة صور (ألبوم، حتى مع "+4") زران: **تنزيل كل صورة لحالها** و**تنزيل الكل في ملف مضغوط**. الملفات تُسمّى بتاريخ ووقت إرسال الصور.
 - من أيقونة الإضافة يمكنك إخفاء أحد الزرين أو كليهما.
@@ -11,6 +13,8 @@
 
 ## What's new
 
+- Old pictures that WhatsApp deleted from its servers: the extension asks the phone to upload them again, waits and retries (the phone must be online). A clear message shows if they are gone.
+- File names (single pictures, the zip and what is inside it) start with the sender's name, or the last 4 digits of their number, then the date and time.
 - Fixed: album download tried the album's own message (it holds no picture) and failed; it now finds and downloads the original pictures.
 - Pictures: a download button under every picture, and two under every album (even with "+4"): **Download each picture** and **Download all as a zip**. Files are named by the date and time they were sent.
 - Hide either button, or both, from the toolbar popup.

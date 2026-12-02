@@ -97,22 +97,65 @@
     return mime.split('/')[1] || (m.type === 'video' ? 'mp4' : 'jpg');
   }
 
+  const withTimeout = (promise, ms) =>
+    Promise.race([
+      promise,
+      wait(ms).then(() => {
+        throw new Error('timeout');
+      }),
+    ]);
+
+  /**
+   * WhatsApp deletes pictures from its servers after a few weeks; the phone still has them and uploads
+   * them again when asked. The first try already asks once, so an old picture gets more time and more asks.
+   */
   async function fetchBlob(m) {
     const id = serial(m.id);
-    for (let attempt = 0; attempt < 2; attempt++) {
+    let failure = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
       try {
-        const blob = await Promise.race([
-          wpp().chat.downloadMedia(id),
-          wait(30000).then(() => {
-            throw new Error('timeout');
-          }),
-        ]);
+        const blob = await withTimeout(wpp().chat.downloadMedia(id), attempt ? 45000 : 30000);
         if (blob) return blob;
       } catch (error) {
-        if (attempt) throw error;
+        failure = error;
+        if (
+          !/media_not_found|Media not found|not found/i.test(String(error?.code || error?.message || error))
+        )
+          if (attempt) break;
+        // ask the phone again, then give it a moment to answer
+        try {
+          await withTimeout(
+            m.downloadMedia?.({ downloadEvenIfExpensive: true, rmrReason: 1, isUserInitiated: true }),
+            20000,
+          );
+        } catch (ignored) {
+          /* the next try reports it */
+        }
+        await wait(4000);
       }
     }
+    if (failure) throw failure;
     return null;
+  }
+
+  /** The sender's name, or the last four digits of the number. */
+  function senderName(m) {
+    if (m.id?.fromMe) return 'me';
+    const who = m.senderObj || m.sender || {};
+    const name = [who.name, who.shortName, who.pushname, who.verifiedName, who.formattedName].find(
+      (n) => n && !/^\+?[\d\s()-]+$/.test(String(n)),
+    );
+    const digits = String(who.phoneNumber || who.userid || serial(m.author || m.from))
+      .replace(/@.*$/, '')
+      .replace(/\D/g, '');
+    const text = String(name || digits.slice(-4) || 'unknown');
+    return (
+      text
+        .replace(/[\/:*?"<>|]/g, '')
+        .replace(/[\x00-\x1f]/g, '')
+        .trim()
+        .slice(0, 30) || 'unknown'
+    );
   }
 
   function save(blob, name) {
@@ -135,20 +178,28 @@
       const messages = found.messages;
       const first = messages[0];
       const files = [];
+      let lastError = 'download';
       for (let i = 0; i < messages.length; i++) {
         post('PROGRESS', { job, done: i, total: messages.length });
-        const blob = await fetchBlob(messages[i]);
-        if (blob) files.push({ blob, m: messages[i] });
+        try {
+          const blob = await fetchBlob(messages[i]);
+          if (blob) files.push({ blob, m: messages[i] });
+        } catch (error) {
+          lastError = /not found|media_not_found/i.test(String(error?.code || error?.message || error))
+            ? 'expired'
+            : String((error && error.message) || error);
+        }
       }
-      if (!files.length) return post('RESULT', { job, ok: false, error: 'download' });
+      if (!files.length) return post('RESULT', { job, ok: false, error: lastError });
 
-      const when = stamp(first.t);
+      const who = senderName(first);
+      const when = `${who}_${stamp(first.t)}`;
       if (files.length === 1) {
         save(files[0].blob, `${when}.${extension(files[0].blob, files[0].m)}`);
       } else if (request.mode === 'files') {
         // one file each, named by the time the picture was sent
         for (const { blob, m } of files) {
-          save(blob, `${stamp(m.t)}_${plainId(m.id).slice(-4)}.${extension(blob, m)}`);
+          save(blob, `${senderName(m)}_${stamp(m.t)}_${plainId(m.id).slice(-4)}.${extension(blob, m)}`);
           await wait(350);
         }
       } else {
