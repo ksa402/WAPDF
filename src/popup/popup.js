@@ -13,6 +13,7 @@ const WORDS = {
     step2: 'يظهر زر التنزيل المباشر تحت كل ملف',
     step3: 'اضغطه فيُحفظ الملف على جهازك',
     open: 'فتح واتساب ويب',
+    optOn: 'تشغيل الإضافة',
     albums: 'أزرار مجموعات الصور',
     optFiles: 'زر تنزيل كل صورة لحالها',
     optZip: 'زر تنزيل الكل في ملف مضغوط',
@@ -27,6 +28,7 @@ const WORDS = {
     step2: 'A direct download button appears under each file',
     step3: 'Press it and the file is saved to your device',
     open: 'Open WhatsApp Web',
+    optOn: 'Extension on',
     albums: 'Picture album buttons',
     optFiles: 'Button: download each picture',
     optZip: 'Button: download all as a zip',
@@ -48,8 +50,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.close();
   });
 
-  // each album button can be hidden; both are on by default
+  // each album button can be hidden, and the whole extension switched off; all are on by default
   for (const [key, id] of [
+    ['enabled', 'opt-on'],
     ['albumFiles', 'opt-files'],
     ['albumZip', 'opt-zip'],
   ]) {

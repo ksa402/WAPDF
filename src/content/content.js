@@ -19,14 +19,17 @@
   let chosenLang = '';
   const pageLanguage = () =>
     (chosenLang || document.documentElement.lang || navigator.language || '').toLowerCase();
-  chrome.storage.local.get({ uiLang: '' }).then((saved) => {
+  // the popup's switch turns the whole extension off: no buttons, and clicks are left to WhatsApp
+  let enabled = true;
+  chrome.storage.local.get({ uiLang: '', enabled: true }).then((saved) => {
     chosenLang = saved.uiLang || '';
-    if (chosenLang) refreshButtons();
+    enabled = saved.enabled !== false;
+    if (chosenLang || !enabled) refreshButtons();
   });
   chrome.storage.onChanged.addListener((changes) => {
-    if (!changes.uiLang) return;
-    chosenLang = changes.uiLang.newValue || '';
-    refreshButtons();
+    if (changes.enabled) enabled = changes.enabled.newValue !== false;
+    if (changes.uiLang) chosenLang = changes.uiLang.newValue || '';
+    if (changes.uiLang || changes.enabled) refreshButtons();
   });
 
   /** Take our buttons away so the next pass draws them again in the new language. */
@@ -266,6 +269,7 @@
   document.addEventListener(
     'click',
     function (e) {
+      if (!enabled) return;
       let target = e.target;
 
       while (target && target !== document.body) {
@@ -292,6 +296,7 @@
   // ---- الجزء الثالث: إضافة زر التنزيل بجوار كل ملف ----
 
   function injectDownloadButtons() {
+    if (!enabled) return;
     // files live in the open chat; the rest of WhatsApp does not need searching
     const area =
       document.getElementById('main') || (document.getElementById('pane-side') ? null : document.body);
@@ -642,7 +647,7 @@
       pending = false;
       injectDownloadButtons();
       const area = document.getElementById('main');
-      if (area) injectPictureButtons(area);
+      if (area && enabled) injectPictureButtons(area);
     }, 400);
   }
 

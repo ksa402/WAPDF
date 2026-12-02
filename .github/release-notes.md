@@ -1,5 +1,6 @@
 ## الجديد
 
+- خيار لإطفاء الإضافة تماماً من نافذتها (بدون أزرار وبدون أي تدخل في واتساب).
 - الوصف صار يذكر الصور والألبومات، ويوضح أن الإضافة **مجانية تماماً** ومفتوحة المصدر.
 - أزرار الألبوم صارت داخل فقاعة الرسالة بعرض الألبوم نفسه بدل عرض الشاشة كلها، ورمز الملف المضغوط صار 📦.
 - إصلاح: في الشكل الجديد لواتساب كانت كل صورة داخل الألبوم تأخذ زراً وتختفي أزرار الألبوم؛ الآن يظهر زران فقط تحت الألبوم كله، ويجد الإضافة كل صوره (حتى لو 70 صورة) من رقم الألبوم نفسه.
@@ -18,6 +19,7 @@
 
 ## What's new
 
+- An option to switch the extension off completely from its popup (no buttons, no changes to WhatsApp).
 - The description now mentions pictures and albums, and says the extension is **completely free** and open source.
 - The album buttons now sit inside the message bubble, as wide as the album instead of the whole screen, and the zip icon is 📦.
 - Fixed: in the newer WhatsApp layout every picture inside an album got its own button and the album buttons were missing. Now two buttons sit under the whole album, and all of its pictures (even 70) are found from the album's own id.
