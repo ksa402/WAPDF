@@ -4,14 +4,16 @@
 
 # WhatsApp Web PDF Viewer Bypass
 
-Adds a direct download button to documents in WhatsApp Web, without opening the viewer.
+Adds direct download buttons to documents, pictures and albums in WhatsApp Web, without opening the viewer.
+
+**Completely free and open source** (MIT): no ads, no accounts, no paid version.
 
 [![Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-Install-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/kbjgdphjagkijdfkidenhoogajcjffjc)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-FFDD00?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/ksa402)
 
 </div>
 
-> **بالعربية:** زر تنزيل مباشر لملفات PDF والمستندات في واتساب ويب دون فتح العارض.
+> **بالعربية:** أزرار تنزيل مباشر للمستندات والصور والألبومات في واتساب ويب دون فتح العارض. مجانية تماماً ومفتوحة المصدر.
 
 ![Screenshot](docs/screenshot.png)
 
