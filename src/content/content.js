@@ -31,7 +31,7 @@
 
   /** Take our buttons away so the next pass draws them again in the new language. */
   function refreshButtons() {
-    for (const button of document.querySelectorAll('.custom-wa-dl-btn')) button.remove();
+    for (const button of document.querySelectorAll('.custom-wa-dl-btn, .custom-wa-dl-box')) button.remove();
     for (const el of document.querySelectorAll('[data-has-custom-dl]')) delete el.dataset.hasCustomDl;
     onPageChange();
   }
@@ -170,6 +170,8 @@
         font: 600 13px 'Segoe UI', system-ui, Tahoma, sans-serif;
         cursor: pointer;
       }
+      .custom-wa-dl-box { padding: 0 4px 4px; }
+      .custom-wa-dl-box .custom-wa-dl-btn { margin-top: 4px; }
       html[data-wapdf-files='false'] .custom-wa-dl-btn[data-kind='files'],
       html[data-wapdf-zip='false'] .custom-wa-dl-btn[data-kind='zip'] { display: none; }
       .custom-wa-dl-btn:hover { filter: brightness(1.12); }
@@ -556,7 +558,7 @@
     if (kind) button.dataset.kind = kind;
     const words = pictureWords();
     // a small picture of what the button does: separate pictures, or one zip
-    const icon = { files: '🔳', zip: '🗜️' }[kind];
+    const icon = { files: '🔳', zip: '📦' }[kind];
     const show = (state, text) => {
       button.dataset.state = state;
       button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[state === 'done' ? 'done' : state === 'failed' ? 'failed' : 'ready']}"/></svg><span></span>`;
@@ -585,7 +587,9 @@
   }
 
   function addPictureButton(target, row, isAlbum) {
-    if (target.dataset.hasCustomDl) return;
+    // an album keeps its buttons in a box inside the bubble, so a redraw that drops the box brings them back
+    const group = isAlbum ? target.querySelector('[role="group"]') || target : null;
+    if (isAlbum ? group.querySelector(':scope > .custom-wa-dl-box') : target.dataset.hasCustomDl) return;
     target.dataset.hasCustomDl = 'true';
     const rowId = row.getAttribute('data-id');
     const words = pictureWords();
@@ -594,10 +598,16 @@
     const buttons = isAlbum
       ? [makeButton(words.files, job('files'), 'files'), makeButton(words.zip, job('zip'), 'zip')]
       : [makeButton(words.image, job('files'))];
-    // the album and the picture sit in a block that WhatsApp redraws: put the buttons after the whole block
-    let anchor = isAlbum
-      ? target.querySelector('[role="group"]') || target
-      : target.closest('div[role="button"]') || target;
+    if (isAlbum) {
+      // inside the bubble, so the buttons are as wide as the album and not as wide as the chat
+      const box = document.createElement('div');
+      box.className = 'custom-wa-dl-box';
+      box.append(...buttons);
+      group.appendChild(box);
+      return;
+    }
+    // the picture sits in a block that WhatsApp redraws: put the button after the whole block
+    let anchor = target.closest('div[role="button"]') || target;
     for (const button of buttons) {
       anchor.insertAdjacentElement('afterend', button);
       anchor = button;

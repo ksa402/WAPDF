@@ -1,5 +1,6 @@
 ## الجديد
 
+- أزرار الألبوم صارت داخل فقاعة الرسالة بعرض الألبوم نفسه بدل عرض الشاشة كلها، ورمز الملف المضغوط صار 📦.
 - إصلاح: في الشكل الجديد لواتساب كانت كل صورة داخل الألبوم تأخذ زراً وتختفي أزرار الألبوم؛ الآن يظهر زران فقط تحت الألبوم كله، ويجد الإضافة كل صوره (حتى لو 70 صورة) من رقم الألبوم نفسه.
 - لغة الأزرار داخل واتساب تتبع اللغة التي تختارها من نافذة الإضافة، وتتغير فوراً.
 - رمز صغير على زرّي الألبوم: 🔳 لكل صورة لحالها، 🗜️ للملف المضغوط.
@@ -16,6 +17,7 @@
 
 ## What's new
 
+- The album buttons now sit inside the message bubble, as wide as the album instead of the whole screen, and the zip icon is 📦.
 - Fixed: in the newer WhatsApp layout every picture inside an album got its own button and the album buttons were missing. Now two buttons sit under the whole album, and all of its pictures (even 70) are found from the album's own id.
 - The buttons inside WhatsApp follow the language picked in the popup and change at once.
 - A small icon on the album buttons: 🔳 for each picture on its own, 🗜️ for the zip.
