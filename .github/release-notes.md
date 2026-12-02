@@ -1,5 +1,6 @@
 ## الجديد
 
+- إصلاح: تنزيل الألبوم كان يحاول تنزيل رسالة الألبوم نفسها (بلا صورة) فيفشل؛ الآن يجد الصور الأصلية الفعلية ويحمّلها.
 - دعم الصور: زر تنزيل تحت كل صورة، وتحت كل مجموعة صور (ألبوم، حتى مع "+4") زران: **تنزيل كل صورة لحالها** و**تنزيل الكل في ملف مضغوط**. الملفات تُسمّى بتاريخ ووقت إرسال الصور.
 - من أيقونة الإضافة يمكنك إخفاء أحد الزرين أو كليهما.
 - المحرك المستخدم (WA-JS، Apache-2.0) مضمّن في الإضافة ولا تحتاج أي إضافة أخرى؛ يُحمَّل فقط عند أول تنزيل صورة.
@@ -10,6 +11,7 @@
 
 ## What's new
 
+- Fixed: album download tried the album's own message (it holds no picture) and failed; it now finds and downloads the original pictures.
 - Pictures: a download button under every picture, and two under every album (even with "+4"): **Download each picture** and **Download all as a zip**. Files are named by the date and time they were sent.
 - Hide either button, or both, from the toolbar popup.
 - The engine (WA-JS, Apache-2.0) is bundled, so no other extension is needed; it loads only on the first picture download.

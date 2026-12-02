@@ -37,39 +37,49 @@
     return found;
   }
 
-  /** The messages of one album, oldest first. rowId is the id WhatsApp puts on the message row. */
-  async function findAlbum(rowId, expected) {
+  /**
+   * The pictures behind one row. WhatsApp puts the id of an album's parent message on the row; the parent
+   * holds no picture itself, the pictures are ordinary messages sent next to it. rowId is that row id.
+   */
+  async function findAlbum(rowId, expected, isAlbum) {
     const chat = await wpp().chat.getActiveChat();
     const all = chat?.msgs?.getModelsArray ? chat.msgs.getModelsArray() : [];
+    all.sort((a, b) => a.t - b.t);
     const target = all.find((m) => plainId(m.id) === rowId);
     if (!target) return { error: 'notFound' };
+    if (!isAlbum && isPicture(target)) return { messages: [target] };
 
     const mine = serial(target.id);
-    const related = all.filter((m) => {
+    const linked = all.filter((m) => {
       if (m === target || !isPicture(m)) return false;
       const own = links(m);
-      return own.includes(mine) || own.some((l) => links(target).includes(l) || l.includes(rowId));
+      return own.includes(mine) || own.some((l) => l.includes(rowId));
     });
-    let group = [target, ...related].filter((m) => isPicture(m) || m === target);
+    let group = linked;
 
-    // WhatsApp Web has no named link here: take the pictures sent together by the same person
-    if (group.length < 2) {
+    if (!group.length) {
+      // no named link: the pictures sent together by the same person, in a row next to the parent
       const index = all.indexOf(target);
-      group = [target];
-      for (let i = index + 1; i < all.length; i++) {
-        const next = all[i];
-        const before = group[group.length - 1];
-        if (!isPicture(next) || authorOf(next) !== authorOf(target)) break;
-        if (Math.abs(next.t - before.t) > 90 || next.caption) break;
-        group.push(next);
-        if (expected && group.length >= expected) break;
-      }
+      const run = (step) => {
+        const out = [];
+        for (let i = index + step; i >= 0 && i < all.length; i += step) {
+          const next = all[i];
+          const before = out[out.length - 1] || target;
+          if (!isPicture(next) || authorOf(next) !== authorOf(target)) break;
+          if (Math.abs(next.t - before.t) > 90) break;
+          out.push(next);
+        }
+        return step < 0 ? out.reverse() : out;
+      };
+      const after = run(1);
+      const earlier = run(-1);
+      group = isPicture(target) ? [target, ...after] : after.length ? after : earlier;
     }
     const seen = new Set();
     group = group.filter((m) => !seen.has(serial(m.id)) && seen.add(serial(m.id)));
     group.sort((a, b) => a.t - b.t);
     if (expected && group.length > expected) group = group.slice(0, expected);
-    return { messages: group };
+    return group.length ? { messages: group } : { error: 'notFound' };
   }
 
   function stamp(seconds) {
@@ -120,9 +130,9 @@
     const { job, rowId, expected } = request;
     if (!(await ready())) return post('RESULT', { job, ok: false, error: 'engine' });
     try {
-      const found = await findAlbum(rowId, request.album ? expected : 1);
+      const found = await findAlbum(rowId, request.album ? expected : 1, request.album);
       if (found.error) return post('RESULT', { job, ok: false, error: found.error });
-      const messages = request.album ? found.messages : [found.messages[0]];
+      const messages = found.messages;
       const first = messages[0];
       const files = [];
       for (let i = 0; i < messages.length; i++) {
