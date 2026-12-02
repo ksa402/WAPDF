@@ -1,5 +1,8 @@
 ## الجديد
 
+- دعم الصور: زر تنزيل تحت كل صورة، وتحت كل مجموعة صور (ألبوم، حتى مع "+4") زران: **تنزيل كل صورة لحالها** و**تنزيل الكل في ملف مضغوط**. الملفات تُسمّى بتاريخ ووقت إرسال الصور.
+- من أيقونة الإضافة يمكنك إخفاء أحد الزرين أو كليهما.
+- المحرك المستخدم (WA-JS، Apache-2.0) مضمّن في الإضافة ولا تحتاج أي إضافة أخرى؛ يُحمَّل فقط عند أول تنزيل صورة.
 - رجع اسم الإضافة: **WhatsApp Web PDF Viewer Bypass**.
 - التعرف على الملفات وأمر التنزيل لم يعد يعتمد على أي نص مترجم، فيعمل مهما كانت لغة الواتساب.
 - إصلاح: زر الإضافة يحتفظ بنصه ولا يأخذ نص قائمة الواتساب.
@@ -7,6 +10,9 @@
 
 ## What's new
 
+- Pictures: a download button under every picture, and two under every album (even with "+4"): **Download each picture** and **Download all as a zip**. Files are named by the date and time they were sent.
+- Hide either button, or both, from the toolbar popup.
+- The engine (WA-JS, Apache-2.0) is bundled, so no other extension is needed; it loads only on the first picture download.
 - The extension is named **WhatsApp Web PDF Viewer Bypass** again.
 - Files and the download command are found without any translated text, so every WhatsApp language works.
 - Fixed: the button keeps its own wording instead of copying WhatsApp's menu.

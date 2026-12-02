@@ -149,6 +149,8 @@
         font: 600 13px 'Segoe UI', system-ui, Tahoma, sans-serif;
         cursor: pointer;
       }
+      html[data-wapdf-files='false'] .custom-wa-dl-btn[data-kind='files'],
+      html[data-wapdf-zip='false'] .custom-wa-dl-btn[data-kind='zip'] { display: none; }
       .custom-wa-dl-btn:hover { filter: brightness(1.12); }
       .custom-wa-dl-btn:disabled { opacity: 0.7; cursor: wait; }
       .custom-wa-dl-btn[data-state='done'] { background: #146c43; }
@@ -315,6 +317,268 @@
 
   // ---- الجزء الرابع: مراقبة التغييرات في واتساب ----
 
+  // ---- Pictures and albums ----
+  // The picture engine is large, so it arrives only with the first picture download.
+
+  const PICTURE_WORDS = {
+    ar: {
+      image: 'تنزيل الصورة',
+      files: 'تنزيل كل صورة لحالها',
+      zip: 'تنزيل الكل في ملف مضغوط',
+      busy: 'جارٍ التنزيل',
+      saved: 'تم',
+      failed: 'تعذّر التنزيل، حاول ثانية',
+    },
+    en: {
+      image: 'Download picture',
+      files: 'Download each picture',
+      zip: 'Download all as a zip',
+      busy: 'Downloading',
+      saved: 'Done',
+      failed: 'Failed, try again',
+    },
+    fr: {
+      image: "Télécharger l'image",
+      files: 'Télécharger chaque image',
+      zip: 'Tout en un zip',
+      busy: 'Téléchargement',
+      saved: 'Terminé',
+      failed: 'Échec, réessayez',
+    },
+    es: {
+      image: 'Descargar imagen',
+      files: 'Descargar cada imagen',
+      zip: 'Todo en un zip',
+      busy: 'Descargando',
+      saved: 'Listo',
+      failed: 'No se pudo, reintenta',
+    },
+    pt: {
+      image: 'Baixar imagem',
+      files: 'Baixar cada imagem',
+      zip: 'Tudo em um zip',
+      busy: 'Baixando',
+      saved: 'Pronto',
+      failed: 'Falhou, tente de novo',
+    },
+    de: {
+      image: 'Bild herunterladen',
+      files: 'Jedes Bild einzeln',
+      zip: 'Alle als ZIP',
+      busy: 'Lädt',
+      saved: 'Fertig',
+      failed: 'Fehlgeschlagen, erneut versuchen',
+    },
+    it: {
+      image: "Scarica l'immagine",
+      files: 'Scarica ogni immagine',
+      zip: 'Tutto in uno zip',
+      busy: 'Download',
+      saved: 'Fatto',
+      failed: 'Non riuscito, riprova',
+    },
+    tr: {
+      image: 'Resmi indir',
+      files: 'Her resmi ayrı indir',
+      zip: 'Hepsi zip olarak',
+      busy: 'İndiriliyor',
+      saved: 'Bitti',
+      failed: 'Olmadı, tekrar deneyin',
+    },
+    ru: {
+      image: 'Скачать фото',
+      files: 'Скачать каждое фото',
+      zip: 'Всё в zip',
+      busy: 'Скачивание',
+      saved: 'Готово',
+      failed: 'Не удалось, повторите',
+    },
+    id: {
+      image: 'Unduh gambar',
+      files: 'Unduh tiap gambar',
+      zip: 'Semua dalam zip',
+      busy: 'Mengunduh',
+      saved: 'Selesai',
+      failed: 'Gagal, coba lagi',
+    },
+    hi: {
+      image: 'तस्वीर डाउनलोड करें',
+      files: 'हर तस्वीर अलग',
+      zip: 'सब zip में',
+      busy: 'डाउनलोड हो रहा है',
+      saved: 'हो गया',
+      failed: 'विफल, फिर कोशिश करें',
+    },
+    zh: {
+      image: '下载图片',
+      files: '逐张下载',
+      zip: '全部打包下载',
+      busy: '下载中',
+      saved: '完成',
+      failed: '下载失败，请重试',
+    },
+    ja: {
+      image: '画像をダウンロード',
+      files: '1枚ずつ保存',
+      zip: 'まとめてZIP',
+      busy: 'ダウンロード中',
+      saved: '完了',
+      failed: '失敗しました。再試行',
+    },
+    ko: {
+      image: '사진 다운로드',
+      files: '사진 개별 저장',
+      zip: '전체 zip 저장',
+      busy: '다운로드 중',
+      saved: '완료',
+      failed: '실패, 다시 시도',
+    },
+  };
+  const pictureWords = () => {
+    const lang = (document.documentElement.lang || navigator.language || '').slice(0, 2).toLowerCase();
+    return PICTURE_WORDS[lang] || PICTURE_WORDS.en;
+  };
+
+  let engine = null;
+  const jobs = new Map();
+  let jobCount = 0;
+
+  function injectScript(path) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = chrome.runtime.getURL(path);
+      script.onload = () => resolve();
+      script.onerror = reject;
+      (document.head || document.documentElement).appendChild(script);
+    });
+  }
+
+  function loadEngine() {
+    engine ??= (async () => {
+      for (const file of ['wa-config', 'wppconnect-wa', 'jszip.min', 'album-bridge']) {
+        await injectScript(`engine/${file}.js`);
+      }
+    })().catch((error) => {
+      engine = null; // try again on the next press
+      throw error;
+    });
+    return engine;
+  }
+
+  window.addEventListener('message', (event) => {
+    if (event.source !== window || event.data?.source !== 'WAPDF_PAGE') return;
+    const { action, data } = event.data;
+    const job = jobs.get(data?.job);
+    if (!job) return;
+    if (action === 'PROGRESS') job.onProgress(data);
+    if (action === 'RESULT') {
+      jobs.delete(data.job);
+      job.resolve(data);
+    }
+  });
+
+  async function runPictureJob(request, onProgress) {
+    await loadEngine();
+    const job = `j${++jobCount}`;
+    return new Promise((resolve) => {
+      jobs.set(job, { resolve, onProgress });
+      window.postMessage({ source: 'WAPDF_CONTENT', action: 'RUN', data: { ...request, job } }, '*');
+      setTimeout(() => {
+        if (jobs.delete(job)) resolve({ ok: false, error: 'timeout' });
+      }, 600000);
+    });
+  }
+
+  const CELL = '[data-testid="media-album-grid-cell"]';
+  const OVERFLOW = '[data-testid="media-album-overflow-count-container"]';
+
+  /** How many pictures WhatsApp says an album holds: the cells it shows, plus the "+4" on the last one. */
+  function albumSize(album) {
+    const shown = album.querySelectorAll(CELL).length;
+    const more = Number(album.querySelector(OVERFLOW)?.textContent.replace(/\D/g, '')) || 0;
+    return more ? shown - 1 + more : 0;
+  }
+
+  // which album buttons the person wants, set in the toolbar popup
+  const options = { albumFiles: true, albumZip: true };
+  const applyOptions = () => {
+    document.documentElement.dataset.wapdfFiles = String(options.albumFiles);
+    document.documentElement.dataset.wapdfZip = String(options.albumZip);
+  };
+  chrome.storage.local.get(options).then((saved) => {
+    Object.assign(options, saved);
+    applyOptions();
+  });
+  chrome.storage.onChanged.addListener((changes) => {
+    for (const key of Object.keys(options)) if (changes[key]) options[key] = changes[key].newValue !== false;
+    applyOptions();
+  });
+
+  function makeButton(label, run, kind) {
+    const button = document.createElement('button');
+    button.className = 'custom-wa-dl-btn';
+    button.type = 'button';
+    if (kind) button.dataset.kind = kind;
+    const words = pictureWords();
+    const show = (state, text) => {
+      button.dataset.state = state;
+      button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[state === 'done' ? 'done' : state === 'failed' ? 'failed' : 'ready']}"/></svg><span></span>`;
+      button.querySelector('span').textContent = text;
+    };
+    show('ready', label);
+    button.onclick = async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (button.disabled) return;
+      button.disabled = true;
+      show('ready', words.busy + '…');
+      const result = await run(({ done, total }) =>
+        show('ready', `${words.busy} ${done + 1}/${total}`),
+      ).catch(() => ({ ok: false }));
+      button.title = result.ok ? new Date(result.time).toLocaleString() : String(result.error || '');
+      if (result.ok) {
+        const when = new Date(result.time).toLocaleString();
+        show('done', result.count > 1 ? `${words.saved} (${result.count}) · ${when}` : words.saved);
+      } else {
+        show('failed', words.failed);
+      }
+      button.disabled = false;
+    };
+    return button;
+  }
+
+  function addPictureButton(target, row, isAlbum) {
+    if (target.dataset.hasCustomDl) return;
+    target.dataset.hasCustomDl = 'true';
+    const rowId = row.getAttribute('data-id');
+    const words = pictureWords();
+    const job = (mode) => (onProgress) =>
+      runPictureJob({ rowId, album: isAlbum, mode, expected: isAlbum ? albumSize(target) : 1 }, onProgress);
+    const buttons = isAlbum
+      ? [makeButton(words.files, job('files'), 'files'), makeButton(words.zip, job('zip'), 'zip')]
+      : [makeButton(words.image, job('files'))];
+    // the album and the picture sit in a block that WhatsApp redraws: put the buttons after the whole block
+    let anchor = isAlbum ? target : target.closest('div[role="button"]') || target;
+    for (const button of buttons) {
+      anchor.insertAdjacentElement('afterend', button);
+      anchor = button;
+    }
+  }
+
+  function injectPictureButtons(area) {
+    const skip = (el) =>
+      el.closest('[data-testid="quoted-message"], [data-testid="popup_panel"], [data-testid="drawer-right"]');
+    for (const album of area.querySelectorAll('[data-testid="media-album"]')) {
+      const row = album.closest('[data-id]');
+      if (row && !skip(album)) addPictureButton(album, row, true);
+    }
+    for (const thumb of area.querySelectorAll('[data-testid="image-thumb"]')) {
+      if (thumb.closest('[data-testid="media-album"]') || skip(thumb)) continue;
+      const row = thumb.closest('[data-id]');
+      if (row) addPictureButton(thumb, row, false);
+    }
+  }
+
   // WhatsApp changes its page many times a second: search once per burst of changes
   let pending = false;
 
@@ -324,6 +588,8 @@
     setTimeout(() => {
       pending = false;
       injectDownloadButtons();
+      const area = document.getElementById('main');
+      if (area) injectPictureButtons(area);
     }, 400);
   }
 

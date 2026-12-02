@@ -13,6 +13,9 @@ const WORDS = {
     step2: 'يظهر زر التنزيل المباشر تحت كل ملف',
     step3: 'اضغطه فيُحفظ الملف على جهازك',
     open: 'فتح واتساب ويب',
+    albums: 'أزرار مجموعات الصور',
+    optFiles: 'زر تنزيل كل صورة لحالها',
+    optZip: 'زر تنزيل الكل في ملف مضغوط',
   },
   en: {
     title: 'PDF Viewer Bypass',
@@ -24,6 +27,9 @@ const WORDS = {
     step2: 'A direct download button appears under each file',
     step3: 'Press it and the file is saved to your device',
     open: 'Open WhatsApp Web',
+    albums: 'Picture album buttons',
+    optFiles: 'Button: download each picture',
+    optZip: 'Button: download all as a zip',
   },
 };
 
@@ -41,6 +47,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     chrome.tabs.create({ url: 'https://web.whatsapp.com/' });
     window.close();
   });
+
+  // each album button can be hidden; both are on by default
+  for (const [key, id] of [
+    ['albumFiles', 'opt-files'],
+    ['albumZip', 'opt-zip'],
+  ]) {
+    const box = $(id);
+    chrome.storage.local.get({ [key]: true }).then((saved) => (box.checked = saved[key] !== false));
+    box.addEventListener('change', () => chrome.storage.local.set({ [key]: box.checked }));
+  }
 
   UI.start(WORDS, render);
 

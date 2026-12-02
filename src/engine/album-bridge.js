@@ -1,0 +1,167 @@
+/**
+ * Runs inside the WhatsApp Web page, next to WA-JS. It finds the messages behind an image or an
+ * album, downloads them and saves the files. The content script talks to it with window.postMessage.
+ */
+(function () {
+  'use strict';
+
+  if (window.__wapdfBridge) return;
+  window.__wapdfBridge = true;
+
+  const post = (action, data) => window.postMessage({ source: 'WAPDF_PAGE', action, data: data || {} }, '*');
+  const wpp = () => window.WPP;
+  const isStarting = (w) => !w || !w.chat || w.isReady === false;
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const serial = (id) => String((id && (id._serialized || id.id)) || id || '');
+  const plainId = (id) => String((id && id.id) || serial(id).split('_')[2] || '');
+  const pad = (n) => String(n).padStart(2, '0');
+
+  async function ready() {
+    const end = Date.now() + 40000;
+    while (isStarting(wpp()) && Date.now() < end) await wait(200);
+    return !isStarting(wpp());
+  }
+
+  const isPicture = (m) => m && (m.type === 'image' || m.type === 'video') && !m.isSticker;
+  const authorOf = (m) => serial(m.author || m.from);
+
+  /** Anything on a message that points at another message (WhatsApp's own links between album parts). */
+  function links(m) {
+    const found = [];
+    for (const key of Object.keys(m)) {
+      if (!/album|parentMsgKey/i.test(key)) continue;
+      const value = m[key];
+      const text = typeof value === 'string' ? value : serial(value);
+      if (text) found.push(text);
+    }
+    return found;
+  }
+
+  /** The messages of one album, oldest first. rowId is the id WhatsApp puts on the message row. */
+  async function findAlbum(rowId, expected) {
+    const chat = await wpp().chat.getActiveChat();
+    const all = chat?.msgs?.getModelsArray ? chat.msgs.getModelsArray() : [];
+    const target = all.find((m) => plainId(m.id) === rowId);
+    if (!target) return { error: 'notFound' };
+
+    const mine = serial(target.id);
+    const related = all.filter((m) => {
+      if (m === target || !isPicture(m)) return false;
+      const own = links(m);
+      return own.includes(mine) || own.some((l) => links(target).includes(l) || l.includes(rowId));
+    });
+    let group = [target, ...related].filter((m) => isPicture(m) || m === target);
+
+    // WhatsApp Web has no named link here: take the pictures sent together by the same person
+    if (group.length < 2) {
+      const index = all.indexOf(target);
+      group = [target];
+      for (let i = index + 1; i < all.length; i++) {
+        const next = all[i];
+        const before = group[group.length - 1];
+        if (!isPicture(next) || authorOf(next) !== authorOf(target)) break;
+        if (Math.abs(next.t - before.t) > 90 || next.caption) break;
+        group.push(next);
+        if (expected && group.length >= expected) break;
+      }
+    }
+    const seen = new Set();
+    group = group.filter((m) => !seen.has(serial(m.id)) && seen.add(serial(m.id)));
+    group.sort((a, b) => a.t - b.t);
+    if (expected && group.length > expected) group = group.slice(0, expected);
+    return { messages: group };
+  }
+
+  function stamp(seconds) {
+    const d = new Date(seconds * 1000);
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}`;
+  }
+
+  function extension(blob, m) {
+    const mime = String(blob.type || m.mimetype || '').split(';')[0];
+    if (/jpe?g/.test(mime)) return 'jpg';
+    if (/png/.test(mime)) return 'png';
+    if (/webp/.test(mime)) return 'webp';
+    if (/mp4/.test(mime)) return 'mp4';
+    if (/quicktime/.test(mime)) return 'mov';
+    return mime.split('/')[1] || (m.type === 'video' ? 'mp4' : 'jpg');
+  }
+
+  async function fetchBlob(m) {
+    const id = serial(m.id);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const blob = await Promise.race([
+          wpp().chat.downloadMedia(id),
+          wait(30000).then(() => {
+            throw new Error('timeout');
+          }),
+        ]);
+        if (blob) return blob;
+      } catch (error) {
+        if (attempt) throw error;
+      }
+    }
+    return null;
+  }
+
+  function save(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = name;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+
+  async function run(request) {
+    const { job, rowId, expected } = request;
+    if (!(await ready())) return post('RESULT', { job, ok: false, error: 'engine' });
+    try {
+      const found = await findAlbum(rowId, request.album ? expected : 1);
+      if (found.error) return post('RESULT', { job, ok: false, error: found.error });
+      const messages = request.album ? found.messages : [found.messages[0]];
+      const first = messages[0];
+      const files = [];
+      for (let i = 0; i < messages.length; i++) {
+        post('PROGRESS', { job, done: i, total: messages.length });
+        const blob = await fetchBlob(messages[i]);
+        if (blob) files.push({ blob, m: messages[i] });
+      }
+      if (!files.length) return post('RESULT', { job, ok: false, error: 'download' });
+
+      const when = stamp(first.t);
+      if (files.length === 1) {
+        save(files[0].blob, `${when}.${extension(files[0].blob, files[0].m)}`);
+      } else if (request.mode === 'files') {
+        // one file each, named by the time the picture was sent
+        for (const { blob, m } of files) {
+          save(blob, `${stamp(m.t)}_${plainId(m.id).slice(-4)}.${extension(blob, m)}`);
+          await wait(350);
+        }
+      } else {
+        const zip = new window.JSZip();
+        files.forEach(({ blob, m }, i) => zip.file(`${when}_${pad(i + 1)}.${extension(blob, m)}`, blob));
+        save(await zip.generateAsync({ type: 'blob', compression: 'STORE' }), `${when}_album.zip`);
+      }
+      post('RESULT', {
+        job,
+        ok: true,
+        count: files.length,
+        found: messages.length,
+        time: first.t * 1000,
+      });
+    } catch (error) {
+      post('RESULT', { job, ok: false, error: String((error && error.message) || error) });
+    }
+  }
+
+  window.addEventListener('message', (event) => {
+    if (event.source !== window || event.data?.source !== 'WAPDF_CONTENT') return;
+    if (event.data.action === 'RUN') run(event.data.data || {});
+  });
+
+  post('READY');
+})();

@@ -19,6 +19,7 @@ Adds a direct download button to documents in WhatsApp Web, without opening the 
 
 - One shared design in Arabic and English, light or dark with your system
 - Download button on every document (PDF, Office, archives and more), whatever the WhatsApp language
+- Download buttons for pictures, and for albums (even with "+4"): each picture on its own, or all in one zip, named by date and time. Either button can be hidden from the popup
 - Marks files you have downloaded, and says so when a download fails
 - Button labels follow the WhatsApp interface language
 
@@ -46,8 +47,9 @@ To run it from source:
 | Access | Why |
 | --- | --- |
 | `web.whatsapp.com` | Runs only on WhatsApp Web |
+| `storage` | Remembers which album buttons you show |
 
-The extension makes no network requests of its own.
+The extension makes no network requests of its own. Picture downloads use the bundled [WA-JS](https://github.com/wppconnect-team/wa-js) engine (Apache-2.0) inside the page, loaded only when you press a picture button, and the `storage` permission keeps your two button choices.
 
 ## Project structure
 
