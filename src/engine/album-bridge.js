@@ -38,6 +38,42 @@
   }
 
   /**
+   * Newer WhatsApp names the row "album-<first message>-<last message>-<count>": the pictures are the ones
+   * sent between those two messages. Pictures that are not loaded in the chat yet are asked for.
+   */
+  async function findNamedAlbum(chat, all, [, first, last, count]) {
+    const total = Number(count);
+    const byId = (list, id) => list.find((m) => plainId(m.id) === id);
+    const between = (list) => {
+      const a = byId(list, first);
+      const b = byId(list, last);
+      if (!a || !b) return [];
+      const from = Math.min(a.t, b.t);
+      const to = Math.max(a.t, b.t);
+      return list.filter((m) => isPicture(m) && m.t >= from && m.t <= to && authorOf(m) === authorOf(a));
+    };
+    let group = between(all);
+    if (group.length < total) {
+      const anchor = byId(all, last) || byId(all, first);
+      try {
+        const more = await wpp().chat.getMessages(serial(chat.id), {
+          count: total + 40,
+          id: anchor ? serial(anchor.id) : undefined,
+          direction: 'before',
+        });
+        const known = new Set(all.map((m) => serial(m.id)));
+        group = between([...all, ...(more || []).filter((m) => !known.has(serial(m.id)))].sort((a, b) => a.t - b.t));
+      } catch (ignored) {
+        /* what is already loaded is used */
+      }
+    }
+    const seen = new Set();
+    group = group.filter((m) => !seen.has(serial(m.id)) && seen.add(serial(m.id)));
+    group.sort((a, b) => a.t - b.t);
+    return group.length ? { messages: group, total } : { error: 'notFound' };
+  }
+
+  /**
    * The pictures behind one row. WhatsApp puts the id of an album's parent message on the row; the parent
    * holds no picture itself, the pictures are ordinary messages sent next to it. rowId is that row id.
    */
@@ -45,6 +81,8 @@
     const chat = await wpp().chat.getActiveChat();
     const all = chat?.msgs?.getModelsArray ? chat.msgs.getModelsArray() : [];
     all.sort((a, b) => a.t - b.t);
+    const named = /^album-([^-]+)-([^-]+)-(\d+)$/.exec(rowId);
+    if (named) return findNamedAlbum(chat, all, named);
     const target = all.find((m) => plainId(m.id) === rowId);
     if (!target) return { error: 'notFound' };
     if (!isAlbum && isPicture(target)) return { messages: [target] };

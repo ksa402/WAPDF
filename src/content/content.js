@@ -524,6 +524,11 @@
 
   /** How many pictures WhatsApp says an album holds: the cells it shows, plus the "+4" on the last one. */
   function albumSize(album) {
+    // newer WhatsApp: the row id is "album-<first picture>-<last picture>-<count>"
+    const fromId = /^album-[^-]+-[^-]+-(\d+)$/.exec(
+      album.closest('[data-id]')?.getAttribute('data-id') || '',
+    );
+    if (fromId) return Number(fromId[1]);
     const shown = album.querySelectorAll(CELL).length;
     const more = Number(album.querySelector(OVERFLOW)?.textContent.replace(/\D/g, '')) || 0;
     return more ? shown - 1 + more : 0;
@@ -590,7 +595,9 @@
       ? [makeButton(words.files, job('files'), 'files'), makeButton(words.zip, job('zip'), 'zip')]
       : [makeButton(words.image, job('files'))];
     // the album and the picture sit in a block that WhatsApp redraws: put the buttons after the whole block
-    let anchor = isAlbum ? target : target.closest('div[role="button"]') || target;
+    let anchor = isAlbum
+      ? target.querySelector('[role="group"]') || target
+      : target.closest('div[role="button"]') || target;
     for (const button of buttons) {
       anchor.insertAdjacentElement('afterend', button);
       anchor = button;
@@ -600,12 +607,16 @@
   function injectPictureButtons(area) {
     const skip = (el) =>
       el.closest('[data-testid="quoted-message"], [data-testid="popup_panel"], [data-testid="drawer-right"]');
-    for (const album of area.querySelectorAll('[data-testid="media-album"]')) {
+    // an album is a whole row; older versions mark the grid inside the row instead
+    for (const album of area.querySelectorAll('[data-testid="image-album"], [data-testid="media-album"]')) {
       const row = album.closest('[data-id]');
-      if (row && !skip(album)) addPictureButton(album, row, true);
+      if (row && !skip(album) && !album.parentElement.closest('[data-testid="image-album"]'))
+        addPictureButton(album, row, true);
     }
     for (const thumb of area.querySelectorAll('[data-testid="image-thumb"]')) {
-      if (thumb.closest('[data-testid="media-album"]') || skip(thumb)) continue;
+      // pictures inside an album belong to the album's own buttons
+      if (thumb.closest(`[data-testid="media-album"], [data-testid="image-album"], ${CELL}`) || skip(thumb))
+        continue;
       const row = thumb.closest('[data-id]');
       if (row) addPictureButton(thumb, row, false);
     }
