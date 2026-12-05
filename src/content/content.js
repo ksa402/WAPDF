@@ -632,7 +632,7 @@
     }
   });
 
-  function makeButton(label, run, kind) {
+  function makeButton(label, run, kind, row) {
     const button = document.createElement('button');
     button.className = 'custom-wa-dl-btn';
     button.type = 'button';
@@ -645,7 +645,9 @@
       button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[state === 'done' ? 'done' : state === 'failed' ? 'failed' : 'ready']}"/></svg><span></span>`;
       button.querySelector('span').textContent = icon ? `${icon} ${text}` : text;
     };
-    show('ready', label);
+    // a picture or album downloaded before (when remembering is on) starts as done
+    if (rememberOn && row && downloaded.has(messageId(row))) show('done', words.saved);
+    else show('ready', label);
     button.onclick = async (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -657,6 +659,7 @@
       ).catch(() => ({ ok: false }));
       button.title = result.ok ? new Date(result.time).toLocaleString() : String(result.error || '');
       if (result.ok) {
+        markDownloaded(row);
         const when = new Date(result.time).toLocaleString();
         show('done', result.count > 1 ? `${words.saved} (${result.count}) · ${when}` : words.saved);
       } else {
@@ -677,8 +680,8 @@
     const job = (mode) => (onProgress) =>
       runPictureJob({ rowId, album: isAlbum, mode, expected: isAlbum ? albumSize(target) : 1 }, onProgress);
     const buttons = isAlbum
-      ? [makeButton(words.files, job('files'), 'files'), makeButton(words.zip, job('zip'), 'zip')]
-      : [makeButton(words.image, job('files'))];
+      ? [makeButton(words.files, job('files'), 'files', row), makeButton(words.zip, job('zip'), 'zip', row)]
+      : [makeButton(words.image, job('files'), undefined, row)];
     if (isAlbum) {
       // inside the bubble, so the buttons are as wide as the album and not as wide as the chat
       const box = document.createElement('div');

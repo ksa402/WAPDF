@@ -51,7 +51,7 @@ To run it from source:
 | `web.whatsapp.com` | Runs only on WhatsApp Web |
 | `storage` | Remembers which album buttons you show |
 
-The extension makes no network requests of its own. Picture downloads use the bundled [WA-JS](https://github.com/wppconnect-team/wa-js) engine (Apache-2.0) inside the page, loaded only when you press a picture button, and the `storage` permission keeps your two button choices.
+The extension makes no network requests of its own. The optional "Remember downloaded files" keeps only WhatsApp message ids (no names or content) in your own browser, never sent anywhere, and "Restore default settings" erases it. Picture downloads use the bundled [WA-JS](https://github.com/wppconnect-team/wa-js) engine (Apache-2.0) inside the page, loaded only when you press a picture button, and the `storage` permission keeps your two button choices.
 
 ## Project structure
 

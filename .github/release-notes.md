@@ -1,5 +1,6 @@
 ## الجديد
 
+- خيار «تذكّر الملفات» يشمل الآن الصور والألبومات أيضاً (يبقى زرها أخضر بعد تحديث الصفحة).
 - زر «استعادة الإعدادات الافتراضية» في نافذة الإضافة يرجع كل الإعدادات (واللغة وقائمة الملفات المحفوظة) لوضعها الأول.
 - خيار «تذكّر الملفات التي نزّلتها» (مقفل افتراضياً): يبقى زر الملف أخضر حتى بعد تحديث الصفحة. تُحفظ أرقام رسائل واتساب فقط، في متصفحك.
 - زر التنزيل صار أزرق بدل الأحمر (أريح للعين)، ويتحول للأخضر بعد التنزيل.
@@ -27,6 +28,7 @@
 
 ## What's new
 
+- "Remember downloaded files" now covers pictures and albums too (their button stays green after a refresh).
 - A "Restore default settings" button in the popup puts every setting (and the language and the remembered-files list) back to its default.
 - An option "Remember downloaded files" (off by default): a file's button stays green even after the page is refreshed. Only WhatsApp message ids are kept, in your browser.
 - The download button is blue instead of red (easier on the eyes) and turns green once downloaded.
