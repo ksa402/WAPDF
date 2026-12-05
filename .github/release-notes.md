@@ -1,5 +1,6 @@
 ## الجديد
 
+- زر «استعادة الإعدادات الافتراضية» في نافذة الإضافة يرجع كل الإعدادات (واللغة وقائمة الملفات المحفوظة) لوضعها الأول.
 - خيار «تذكّر الملفات التي نزّلتها» (مقفل افتراضياً): يبقى زر الملف أخضر حتى بعد تحديث الصفحة. تُحفظ أرقام رسائل واتساب فقط، في متصفحك.
 - زر التنزيل صار أزرق بدل الأحمر (أريح للعين)، ويتحول للأخضر بعد التنزيل.
 - الوصف يوضح أن الإضافة تسرّع التنزيل: ضغطة واحدة بدون انتظار تحميل العارض.
@@ -26,6 +27,7 @@
 
 ## What's new
 
+- A "Restore default settings" button in the popup puts every setting (and the language and the remembered-files list) back to its default.
 - An option "Remember downloaded files" (off by default): a file's button stays green even after the page is refreshed. Only WhatsApp message ids are kept, in your browser.
 - The download button is blue instead of red (easier on the eyes) and turns green once downloaded.
 - The description now says the extension makes downloading faster: one click, without waiting for the viewer to load.

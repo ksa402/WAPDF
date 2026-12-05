@@ -14,6 +14,7 @@ const WORDS = {
     step3: 'اضغطه فيُحفظ الملف على جهازك',
     open: 'فتح واتساب ويب',
     optOn: 'تشغيل الإضافة',
+    reset: 'استعادة الإعدادات الافتراضية',
     optButton: 'إظهار زر التنزيل',
     optButtonHint: 'عند إيقافه: الضغط على الملف ينزّله مباشرة',
     optRemember: 'تذكّر الملفات التي نزّلتها',
@@ -35,6 +36,7 @@ const WORDS = {
     step3: 'Press it and the file is saved to your device',
     open: 'Open WhatsApp Web',
     optOn: 'Extension on',
+    reset: 'Restore default settings',
     optButton: 'Show the download button',
     optButtonHint: 'When off, pressing a file downloads it straight away',
     optRemember: 'Remember downloaded files',
@@ -135,6 +137,22 @@ document.addEventListener('DOMContentLoaded', async () => {
   const remember = $('opt-remember');
   chrome.storage.local.get({ rememberDownloads: false }).then((saved) => (remember.checked = saved.rememberDownloads === true));
   remember.addEventListener('change', () => chrome.storage.local.set({ rememberDownloads: remember.checked }));
+
+  // every setting goes back to its default (the list of remembered files is cleared too)
+  $('reset').addEventListener('click', async () => {
+    await chrome.storage.local.remove([
+      'enabled',
+      'showButton',
+      'albumFiles',
+      'albumZip',
+      'pictures',
+      'rememberDownloads',
+      'downloadedIds',
+      'uiLang',
+    ]);
+    localStorage.removeItem('ui_lang');
+    location.reload();
+  });
 
   UI.start(WORDS, render);
 
