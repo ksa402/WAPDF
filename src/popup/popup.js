@@ -14,6 +14,8 @@ const WORDS = {
     step3: 'اضغطه فيُحفظ الملف على جهازك',
     open: 'فتح واتساب ويب',
     optOn: 'تشغيل الإضافة',
+    optButton: 'إظهار زر التنزيل الأحمر',
+    optButtonHint: 'عند إيقافه: الضغط على الملف ينزّله مباشرة',
     optPics: 'تنزيل الصور أيضاً',
     optPicsHint: 'مطفأ افتراضياً: الإضافة للملفات فقط',
     albums: 'أزرار مجموعات الصور',
@@ -31,6 +33,8 @@ const WORDS = {
     step3: 'Press it and the file is saved to your device',
     open: 'Open WhatsApp Web',
     optOn: 'Extension on',
+    optButton: 'Show the red download button',
+    optButtonHint: 'When off, pressing a file downloads it straight away',
     optPics: 'Also download pictures',
     optPicsHint: 'Off by default: files only',
     albums: 'Picture album buttons',
@@ -102,6 +106,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // each album button can be hidden, and the whole extension switched off; all are on by default
   for (const [key, id] of [
     ['enabled', 'opt-on'],
+    ['showButton', 'opt-button'],
     ['albumFiles', 'opt-files'],
     ['albumZip', 'opt-zip'],
   ]) {

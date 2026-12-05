@@ -1,5 +1,6 @@
 ## الجديد
 
+- خيار «إظهار زر التنزيل الأحمر» (مفعّل افتراضياً). عند إيقافه تختفي الأزرار الحمراء ويصير الضغط على الملف نفسه ينزّله مباشرة.
 - الإضافة الآن للملفات فقط افتراضياً. تنزيل الصور والألبومات خيار تفعّله من نافذة الإضافة («تنزيل الصور أيضاً»).
 - إصلاح: أزرار الألبوم لم تكن تظهر في بعض الحالات؛ صار الألبوم يُعرف من معرّف الرسالة أو من خلايا الصور أو من علامته.
 - دعم ثلاث لغات جديدة: **البنغالية والهندية والأردية** (النافذة والأزرار داخل الصفحة، والأردية من اليمين لليسار).
@@ -22,6 +23,7 @@
 
 ## What's new
 
+- An option "Show the red download button" (on by default). When off, the red buttons are hidden and pressing a file downloads it straight away.
 - The extension now handles files only by default. Pictures and albums are an option you turn on in the popup ("Also download pictures").
 - Fixed: the album buttons did not appear in some cases; an album is now recognised by its message id, its picture cells or its own marker.
 - Three new languages: **Bengali, Hindi and Urdu** (popup and on-page text; Urdu reads right to left).

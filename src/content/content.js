@@ -191,6 +191,7 @@
       }
       .custom-wa-dl-box { padding: 0 4px 4px; }
       .custom-wa-dl-box .custom-wa-dl-btn { margin-top: 4px; }
+      html[data-wapdf-button='false'] .custom-wa-dl-btn[data-kind='file'] { display: none; }
       html[data-wapdf-files='false'] .custom-wa-dl-btn[data-kind='files'],
       html[data-wapdf-zip='false'] .custom-wa-dl-btn[data-kind='zip'] { display: none; }
       .custom-wa-dl-btn:hover { filter: brightness(1.12); }
@@ -289,7 +290,8 @@
       let target = e.target;
 
       while (target && target !== document.body) {
-        if (isPdfCard(target)) {
+        // without the red button, pressing any file downloads it straight away
+        if (isPdfCard(target) || (!options.showButton && isFileCard(target))) {
           if (target.dataset.ignoreClick) {
             delete target.dataset.ignoreClick;
             return;
@@ -336,6 +338,7 @@
 
         const dlBtn = document.createElement('button');
         dlBtn.className = 'custom-wa-dl-btn';
+        dlBtn.dataset.kind = 'file';
         setButtonState(dlBtn, 'ready');
         dlBtn.type = 'button';
 
@@ -579,10 +582,11 @@
   // which album buttons the person wants, set in the toolbar popup
   // pictures and albums are an extra: off until the person turns them on
   let picturesOn = false;
-  const options = { albumFiles: true, albumZip: true };
+  const options = { albumFiles: true, albumZip: true, showButton: true };
   const applyOptions = () => {
     document.documentElement.dataset.wapdfFiles = String(options.albumFiles);
     document.documentElement.dataset.wapdfZip = String(options.albumZip);
+    document.documentElement.dataset.wapdfButton = String(options.showButton);
   };
   chrome.storage.local.get({ ...options, pictures: false }).then((saved) => {
     picturesOn = saved.pictures === true;
