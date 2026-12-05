@@ -1,5 +1,6 @@
 ## الجديد
 
+- زر التنزيل صار أزرق بدل الأحمر (أريح للعين)، ويتحول للأخضر بعد التنزيل.
 - الوصف يوضح أن الإضافة تسرّع التنزيل: ضغطة واحدة بدون انتظار تحميل العارض.
 - خيار «إظهار زر التنزيل الأحمر» (مفعّل افتراضياً). عند إيقافه تختفي الأزرار الحمراء ويصير الضغط على الملف نفسه ينزّله مباشرة.
 - الإضافة الآن للملفات فقط افتراضياً. تنزيل الصور والألبومات خيار تفعّله من نافذة الإضافة («تنزيل الصور أيضاً»).
@@ -24,6 +25,7 @@
 
 ## What's new
 
+- The download button is blue instead of red (easier on the eyes) and turns green once downloaded.
 - The description now says the extension makes downloading faster: one click, without waiting for the viewer to load.
 - An option "Show the red download button" (on by default). When off, the red buttons are hidden and pressing a file downloads it straight away.
 - The extension now handles files only by default. Pictures and albums are an option you turn on in the popup ("Also download pictures").

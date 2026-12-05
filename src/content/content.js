@@ -184,7 +184,7 @@
         padding: 8px 12px;
         border: 0;
         border-radius: 8px;
-        background: #b83a36;
+        background: #1f5fd1;
         color: #ffffff;
         font: 600 13px 'Segoe UI', system-ui, Tahoma, sans-serif;
         cursor: pointer;
