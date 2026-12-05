@@ -657,11 +657,16 @@
   function injectPictureButtons(area) {
     const skip = (el) =>
       el.closest('[data-testid="quoted-message"], [data-testid="popup_panel"], [data-testid="drawer-right"]');
-    // an album is a whole row; older versions mark the grid inside the row instead
-    for (const album of area.querySelectorAll('[data-testid="image-album"], [data-testid="media-album"]')) {
-      const row = album.closest('[data-id]');
-      if (row && !skip(album) && !album.parentElement.closest('[data-testid="image-album"]'))
-        addPictureButton(album, row, true);
+    // an album is one whole row, found by its id, its test id or the grid cells inside it
+    const albums = new Set();
+    const markers = `[data-id^="album-"], [data-testid="image-album"], [data-testid="media-album"], ${CELL}`;
+    for (const el of area.querySelectorAll(markers)) {
+      const row = el.matches('[data-id]') ? el : el.closest('[data-id]');
+      if (row && !skip(row)) albums.add(row);
+    }
+    for (const row of albums) {
+      // a row inside another album row is not a new album
+      if (!row.parentElement.closest('[data-id^="album-"]')) addPictureButton(row, row, true);
     }
     for (const thumb of area.querySelectorAll('[data-testid="image-thumb"]')) {
       // pictures inside an album belong to the album's own buttons

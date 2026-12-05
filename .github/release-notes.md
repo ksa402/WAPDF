@@ -1,5 +1,6 @@
 ## الجديد
 
+- إصلاح: أزرار الألبوم لم تكن تظهر في بعض الحالات؛ صار الألبوم يُعرف من معرّف الرسالة أو من خلايا الصور أو من علامته.
 - دعم ثلاث لغات جديدة: **البنغالية والهندية والأردية** (النافذة والأزرار داخل الصفحة، والأردية من اليمين لليسار).
 - خيار لإطفاء الإضافة تماماً من نافذتها (بدون أزرار وبدون أي تدخل في واتساب).
 - الوصف صار يذكر الصور والألبومات، ويوضح أن الإضافة **مجانية تماماً** ومفتوحة المصدر.
@@ -20,6 +21,7 @@
 
 ## What's new
 
+- Fixed: the album buttons did not appear in some cases; an album is now recognised by its message id, its picture cells or its own marker.
 - Three new languages: **Bengali, Hindi and Urdu** (popup and on-page text; Urdu reads right to left).
 - An option to switch the extension off completely from its popup (no buttons, no changes to WhatsApp).
 - The description now mentions pictures and albums, and says the extension is **completely free** and open source.
