@@ -36,7 +36,11 @@
   // Only WhatsApp's own message ids are kept, in this browser, and never sent anywhere.
   let rememberOn = false;
   const downloaded = new Set();
-  const messageId = (el) => el?.closest('[data-id]')?.getAttribute('data-id') || '';
+  // an album has two buttons, so each remembers on its own: "id#files" and "id#zip"
+  const messageId = (el, kind = '') => {
+    const id = el?.closest('[data-id]')?.getAttribute('data-id') || '';
+    return id && kind ? `${id}#${kind}` : id;
+  };
   chrome.storage.local.get({ rememberDownloads: false, downloadedIds: [] }).then((saved) => {
     rememberOn = saved.rememberDownloads === true;
     saved.downloadedIds.forEach((id) => downloaded.add(id));
@@ -48,8 +52,8 @@
       refreshButtons();
     }
   });
-  function markDownloaded(el) {
-    const id = messageId(el);
+  function markDownloaded(el, kind) {
+    const id = messageId(el, kind);
     if (!rememberOn || !id || downloaded.has(id)) return;
     downloaded.add(id);
     // the newest 3000 are enough
@@ -646,7 +650,7 @@
       button.querySelector('span').textContent = icon ? `${icon} ${text}` : text;
     };
     // a picture or album downloaded before (when remembering is on) starts as done
-    if (rememberOn && row && downloaded.has(messageId(row))) show('done', words.saved);
+    if (rememberOn && row && downloaded.has(messageId(row, kind || 'files'))) show('done', words.saved);
     else show('ready', label);
     button.onclick = async (e) => {
       e.preventDefault();
@@ -659,7 +663,7 @@
       ).catch(() => ({ ok: false }));
       button.title = result.ok ? new Date(result.time).toLocaleString() : String(result.error || '');
       if (result.ok) {
-        markDownloaded(row);
+        markDownloaded(row, kind || 'files');
         const when = new Date(result.time).toLocaleString();
         show('done', result.count > 1 ? `${words.saved} (${result.count}) · ${when}` : words.saved);
       } else {
