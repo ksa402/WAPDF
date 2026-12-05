@@ -14,6 +14,8 @@ const WORDS = {
     step3: 'اضغطه فيُحفظ الملف على جهازك',
     open: 'فتح واتساب ويب',
     optOn: 'تشغيل الإضافة',
+    optPics: 'تنزيل الصور أيضاً',
+    optPicsHint: 'مطفأ افتراضياً: الإضافة للملفات فقط',
     albums: 'أزرار مجموعات الصور',
     optFiles: 'زر تنزيل كل صورة لحالها',
     optZip: 'زر تنزيل الكل في ملف مضغوط',
@@ -29,6 +31,8 @@ const WORDS = {
     step3: 'Press it and the file is saved to your device',
     open: 'Open WhatsApp Web',
     optOn: 'Extension on',
+    optPics: 'Also download pictures',
+    optPicsHint: 'Off by default: files only',
     albums: 'Picture album buttons',
     optFiles: 'Button: download each picture',
     optZip: 'Button: download all as a zip',
@@ -105,6 +109,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     chrome.storage.local.get({ [key]: true }).then((saved) => (box.checked = saved[key] !== false));
     box.addEventListener('change', () => chrome.storage.local.set({ [key]: box.checked }));
   }
+
+  // pictures and albums are an extra, off by default; their two buttons show only while it is on
+  const pics = $('opt-pics');
+  const showAlbums = () => ($('album-section').hidden = !pics.checked);
+  chrome.storage.local.get({ pictures: false }).then((saved) => {
+    pics.checked = saved.pictures === true;
+    showAlbums();
+  });
+  pics.addEventListener('change', () => {
+    chrome.storage.local.set({ pictures: pics.checked });
+    showAlbums();
+  });
 
   UI.start(WORDS, render);
 

@@ -21,7 +21,7 @@ Adds direct download buttons to documents, pictures and albums in WhatsApp Web, 
 
 - One shared design in Arabic and English, light or dark with your system
 - Download button on every document (PDF, Office, archives and more), whatever the WhatsApp language
-- Download buttons for pictures, and for albums (even with "+4"): each picture on its own, or all in one zip, named by date and time. Either button can be hidden from the popup
+- Optional (off by default, turn it on in the popup): download buttons for pictures, and for albums (even with "+4"), each picture on its own or all in one zip, named by sender, date and time
 - Marks files you have downloaded, and says so when a download fails
 - Button labels follow the WhatsApp interface language
 

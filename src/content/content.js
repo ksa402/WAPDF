@@ -577,18 +577,27 @@
   }
 
   // which album buttons the person wants, set in the toolbar popup
+  // pictures and albums are an extra: off until the person turns them on
+  let picturesOn = false;
   const options = { albumFiles: true, albumZip: true };
   const applyOptions = () => {
     document.documentElement.dataset.wapdfFiles = String(options.albumFiles);
     document.documentElement.dataset.wapdfZip = String(options.albumZip);
   };
-  chrome.storage.local.get(options).then((saved) => {
+  chrome.storage.local.get({ ...options, pictures: false }).then((saved) => {
+    picturesOn = saved.pictures === true;
+    delete saved.pictures;
     Object.assign(options, saved);
     applyOptions();
+    if (picturesOn) onPageChange();
   });
   chrome.storage.onChanged.addListener((changes) => {
     for (const key of Object.keys(options)) if (changes[key]) options[key] = changes[key].newValue !== false;
     applyOptions();
+    if (changes.pictures) {
+      picturesOn = changes.pictures.newValue === true;
+      refreshButtons();
+    }
   });
 
   function makeButton(label, run, kind) {
@@ -687,7 +696,7 @@
       pending = false;
       injectDownloadButtons();
       const area = document.getElementById('main');
-      if (area && enabled) injectPictureButtons(area);
+      if (area && enabled && picturesOn) injectPictureButtons(area);
     }, 400);
   }
 
