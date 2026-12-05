@@ -4,7 +4,7 @@
 
 # WhatsApp Web PDF Viewer Bypass
 
-Adds direct download buttons to documents, pictures and albums in WhatsApp Web, without opening the viewer.
+Makes downloading from WhatsApp Web faster: one click saves documents (and, optionally, pictures and albums) without opening the viewer.
 
 **Completely free and open source** (MIT): no ads, no accounts, no paid version.
 
