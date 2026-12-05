@@ -32,6 +32,30 @@
     if (changes.uiLang || changes.enabled) refreshButtons();
   });
 
+  // Optional (off by default): remember which files were downloaded, so their button stays green after a reload.
+  // Only WhatsApp's own message ids are kept, in this browser, and never sent anywhere.
+  let rememberOn = false;
+  const downloaded = new Set();
+  const messageId = (el) => el?.closest('[data-id]')?.getAttribute('data-id') || '';
+  chrome.storage.local.get({ rememberDownloads: false, downloadedIds: [] }).then((saved) => {
+    rememberOn = saved.rememberDownloads === true;
+    saved.downloadedIds.forEach((id) => downloaded.add(id));
+    if (rememberOn) refreshButtons();
+  });
+  chrome.storage.onChanged.addListener((changes) => {
+    if (changes.rememberDownloads) {
+      rememberOn = changes.rememberDownloads.newValue === true;
+      refreshButtons();
+    }
+  });
+  function markDownloaded(el) {
+    const id = messageId(el);
+    if (!rememberOn || !id || downloaded.has(id)) return;
+    downloaded.add(id);
+    // the newest 3000 are enough
+    chrome.storage.local.set({ downloadedIds: [...downloaded].slice(-3000) });
+  }
+
   /** Take our buttons away so the next pass draws them again in the new language. */
   function refreshButtons() {
     for (const button of document.querySelectorAll('.custom-wa-dl-btn, .custom-wa-dl-box')) button.remove();
@@ -302,7 +326,10 @@
 
           const button = target.parentElement?.querySelector('.custom-wa-dl-btn');
           // التنفيذ عبر القائمة المنسدلة
-          downloadViaContextMenu(target).then((ok) => setButtonState(button, ok ? 'done' : 'failed'));
+          downloadViaContextMenu(target).then((ok) => {
+            setButtonState(button, ok ? 'done' : 'failed');
+            if (ok) markDownloaded(target);
+          });
           return;
         }
         target = target.parentElement;
@@ -339,7 +366,7 @@
         const dlBtn = document.createElement('button');
         dlBtn.className = 'custom-wa-dl-btn';
         dlBtn.dataset.kind = 'file';
-        setButtonState(dlBtn, 'ready');
+        setButtonState(dlBtn, rememberOn && downloaded.has(messageId(btn)) ? 'done' : 'ready');
         dlBtn.type = 'button';
 
         dlBtn.onclick = async (e) => {
@@ -351,6 +378,7 @@
           // استخدام طريقة القائمة المنسدلة للتنزيل لجميع الملفات
           const ok = await downloadViaContextMenu(btn);
           setButtonState(dlBtn, ok ? 'done' : 'failed');
+          if (ok) markDownloaded(btn);
           dlBtn.disabled = false;
         };
 

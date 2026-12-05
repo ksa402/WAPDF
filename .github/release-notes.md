@@ -1,5 +1,6 @@
 ## الجديد
 
+- خيار «تذكّر الملفات التي نزّلتها» (مقفل افتراضياً): يبقى زر الملف أخضر حتى بعد تحديث الصفحة. تُحفظ أرقام رسائل واتساب فقط، في متصفحك.
 - زر التنزيل صار أزرق بدل الأحمر (أريح للعين)، ويتحول للأخضر بعد التنزيل.
 - الوصف يوضح أن الإضافة تسرّع التنزيل: ضغطة واحدة بدون انتظار تحميل العارض.
 - خيار «إظهار زر التنزيل الأحمر» (مفعّل افتراضياً). عند إيقافه تختفي الأزرار الحمراء ويصير الضغط على الملف نفسه ينزّله مباشرة.
@@ -25,6 +26,7 @@
 
 ## What's new
 
+- An option "Remember downloaded files" (off by default): a file's button stays green even after the page is refreshed. Only WhatsApp message ids are kept, in your browser.
 - The download button is blue instead of red (easier on the eyes) and turns green once downloaded.
 - The description now says the extension makes downloading faster: one click, without waiting for the viewer to load.
 - An option "Show the red download button" (on by default). When off, the red buttons are hidden and pressing a file downloads it straight away.

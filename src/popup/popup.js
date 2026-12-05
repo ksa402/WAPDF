@@ -16,6 +16,8 @@ const WORDS = {
     optOn: 'تشغيل الإضافة',
     optButton: 'إظهار زر التنزيل',
     optButtonHint: 'عند إيقافه: الضغط على الملف ينزّله مباشرة',
+    optRemember: 'تذكّر الملفات التي نزّلتها',
+    optRememberHint: 'يبقى لونها أخضر حتى بعد تحديث الصفحة (مقفل افتراضياً)',
     optPics: 'تنزيل الصور أيضاً',
     optPicsHint: 'مطفأ افتراضياً: الإضافة للملفات فقط',
     albums: 'أزرار مجموعات الصور',
@@ -35,6 +37,8 @@ const WORDS = {
     optOn: 'Extension on',
     optButton: 'Show the download button',
     optButtonHint: 'When off, pressing a file downloads it straight away',
+    optRemember: 'Remember downloaded files',
+    optRememberHint: 'They stay green even after the page is refreshed (off by default)',
     optPics: 'Also download pictures',
     optPicsHint: 'Off by default: files only',
     albums: 'Picture album buttons',
@@ -126,6 +130,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     chrome.storage.local.set({ pictures: pics.checked });
     showAlbums();
   });
+
+  // remembering downloaded files is an extra, off by default
+  const remember = $('opt-remember');
+  chrome.storage.local.get({ rememberDownloads: false }).then((saved) => (remember.checked = saved.rememberDownloads === true));
+  remember.addEventListener('change', () => chrome.storage.local.set({ rememberDownloads: remember.checked }));
 
   UI.start(WORDS, render);
 
