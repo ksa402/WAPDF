@@ -8,7 +8,12 @@ Makes downloading from WhatsApp Web faster: one click saves documents (and, opti
 
 **Completely free and open source** (MIT): no ads, no accounts, no paid version.
 
-<a href="https://chromewebstore.google.com/detail/kbjgdphjagkijdfkidenhoogajcjffjc"><img src="store/chrome-web-store-badge.png" width="248" alt="Available in the Chrome Web Store"></a>
+<a href="https://chromewebstore.google.com/detail/kbjgdphjagkijdfkidenhoogajcjffjc">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="store/chrome-web-store-dark.png">
+    <img src="store/chrome-web-store-light.png" width="280" alt="Available in the Chrome Web Store">
+  </picture>
+</a>
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-FFDD00?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/ksa402)
 
