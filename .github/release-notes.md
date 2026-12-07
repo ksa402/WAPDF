@@ -1,5 +1,6 @@
 ## الجديد
 
+- إذا نزّلت الملف بالضغط عليه نفسه (مثل Word أو ZIP) يخضر زره أيضاً.
 - تذكّر التنزيل صار لكل زر على حدة: إذا نزّلت الألبوم مضغوطاً يخضر زر المضغوط فقط، وإذا نزّلت كل صورة لحالها يخضر ذلك الزر فقط.
 - خيار «تذكّر الملفات» يشمل الآن الصور والألبومات أيضاً (يبقى زرها أخضر بعد تحديث الصفحة).
 - زر «استعادة الإعدادات الافتراضية» في نافذة الإضافة يرجع كل الإعدادات (واللغة وقائمة الملفات المحفوظة) لوضعها الأول.
@@ -29,6 +30,7 @@
 
 ## What's new
 
+- Downloading a file by pressing the file itself (Word, ZIP and so on) now turns its button green too.
 - Remembered downloads are now tracked per button: downloading an album as a zip turns only the zip button green, and downloading each picture turns only that button green.
 - "Remember downloaded files" now covers pictures and albums too (their button stays green after a refresh).
 - A "Restore default settings" button in the popup puts every setting (and the language and the remembered-files list) back to its default.

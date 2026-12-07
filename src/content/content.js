@@ -318,17 +318,27 @@
       let target = e.target;
 
       while (target && target !== document.body) {
-        // without the red button, pressing any file downloads it straight away
-        if (isPdfCard(target) || (!options.showButton && isFileCard(target))) {
+        if (isFileCard(target)) {
+          // our own fallback click: whoever sent it reports the result
           if (target.dataset.ignoreClick) {
             delete target.dataset.ignoreClick;
             return;
           }
+          // a reply's preview only jumps to the original message
+          if (target.closest('[data-testid="quoted-message"]')) return;
 
+          const button = target.parentElement?.querySelector('.custom-wa-dl-btn');
+          // WhatsApp itself downloads other files when they are pressed: just show it as done
+          if (options.showButton && !isPdfCard(target)) {
+            setButtonState(button, 'done');
+            markDownloaded(target);
+            return;
+          }
+
+          // PDFs (and every file when the button is hidden) skip the viewer
           e.stopPropagation();
           e.preventDefault();
 
-          const button = target.parentElement?.querySelector('.custom-wa-dl-btn');
           // التنفيذ عبر القائمة المنسدلة
           downloadViaContextMenu(target).then((ok) => {
             setButtonState(button, ok ? 'done' : 'failed');
