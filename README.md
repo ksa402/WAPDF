@@ -19,7 +19,7 @@ Makes downloading from WhatsApp Web faster: one click saves documents (and, opti
 
 ## Features
 
-- One shared design in Arabic and English, light or dark with your system
+- 18 languages: Arabic, English, Spanish, Portuguese, French, German, Italian, Turkish, Indonesian, Filipino, Russian, Chinese, Japanese, Korean, Hindi, Bengali, Urdu and Persian; light or dark with your system
 - Download button on every document (PDF, Office, archives and more), whatever the WhatsApp language
 - Optional (off by default, turn it on in the popup): download buttons for pictures, and for albums (even with "+4"), each picture on its own or all in one zip, named by sender, date and time
 - Marks files you have downloaded, and says so when a download fails

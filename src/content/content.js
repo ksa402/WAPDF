@@ -158,6 +158,10 @@
         failed: 'Không tải được, thử lại',
         downloaded: 'Đã tải xuống',
       };
+    } else if (htmlLang.startsWith('fil')) {
+      texts = { downloadDirect: 'Direktang i-download', failed: 'Hindi nagawa, subukan ulit', downloaded: 'Na-download na' };
+    } else if (htmlLang.startsWith('fa')) {
+      texts = { downloadDirect: 'دانلود مستقیم', failed: 'انجام نشد، دوباره امتحان کنید', downloaded: 'دانلود شد' };
     } else {
       texts = { downloadDirect: 'Direct Download', failed: 'Failed, try again', downloaded: 'Downloaded' };
     }
@@ -518,6 +522,7 @@
       busy: 'Download',
       saved: 'Fatto',
       failed: 'Non riuscito, riprova',
+      expired: 'Eliminata dai server di WhatsApp. Apri il telefono e riprova',
     },
     tr: {
       expired: 'Sunucudan silinmiş. Telefonu açıp tekrar deneyin',
@@ -553,6 +558,7 @@
       busy: '下载中',
       saved: '完成',
       failed: '下载失败，请重试',
+      expired: '已从 WhatsApp 服务器删除。请打开手机后重试',
     },
     ja: {
       image: '画像をダウンロード',
@@ -561,6 +567,7 @@
       busy: 'ダウンロード中',
       saved: '完了',
       failed: '失敗しました。再試行',
+      expired: 'WhatsApp のサーバーから削除されています。スマホを開いてからもう一度お試しください',
     },
     ko: {
       image: '사진 다운로드',
@@ -569,10 +576,29 @@
       busy: '다운로드 중',
       saved: '완료',
       failed: '실패, 다시 시도',
+      expired: 'WhatsApp 서버에서 삭제되었습니다. 휴대폰을 연 뒤 다시 시도하세요',
+    },
+    fil: {
+      expired: 'Nabura na sa mga server ng WhatsApp. Buksan ang telepono, saka subukan ulit',
+      image: 'I-download ang larawan',
+      files: 'I-download ang bawat larawan',
+      zip: 'I-download lahat bilang zip',
+      busy: 'Nagda-download',
+      saved: 'Tapos na',
+      failed: 'Hindi nagawa, subukan ulit',
+    },
+    fa: {
+      expired: 'از سرورهای واتساپ حذف شده است. گوشی را باز کنید و دوباره امتحان کنید',
+      image: 'دانلود تصویر',
+      files: 'دانلود جداگانه هر تصویر',
+      zip: 'دانلود همه در یک فایل zip',
+      busy: 'در حال دانلود',
+      saved: 'انجام شد',
+      failed: 'انجام نشد، دوباره امتحان کنید',
     },
   };
   const pictureWords = () => {
-    const lang = pageLanguage().slice(0, 2);
+    const lang = pageLanguage().split(/[-_]/)[0];
     return PICTURE_WORDS[lang] || PICTURE_WORDS.en;
   };
 
