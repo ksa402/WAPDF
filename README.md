@@ -15,7 +15,7 @@ Makes downloading from WhatsApp Web faster: one click saves documents (and, opti
 
 > **بالعربية:** أزرار تنزيل مباشر للمستندات والصور والألبومات في واتساب ويب دون فتح العارض. مجانية تماماً ومفتوحة المصدر.
 
-![Screenshot](docs/screenshot.png)
+![Screenshot](store/screenshot1_1280x800.png)
 
 ## Features
 
@@ -24,6 +24,8 @@ Makes downloading from WhatsApp Web faster: one click saves documents (and, opti
 - Optional (off by default, turn it on in the popup): download buttons for pictures, and for albums (even with "+4"), each picture on its own or all in one zip, named by sender, date and time
 - Marks files you have downloaded, and says so when a download fails
 - Button labels follow the WhatsApp interface language
+
+![Screenshot](store/screenshot2_1280x800.png)
 
 ## Install
 
@@ -43,6 +45,8 @@ To run it from source:
 
 1. Open [WhatsApp Web](https://web.whatsapp.com).
 2. Press the download button under a document.
+
+![Screenshot](store/screenshot3_1280x800.png)
 
 ## Permissions and privacy
 
