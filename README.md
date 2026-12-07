@@ -46,8 +46,6 @@ To run it from source:
 1. Open [WhatsApp Web](https://web.whatsapp.com).
 2. Press the download button under a document.
 
-![Screenshot](store/screenshot3_1280x800.png)
-
 ## Permissions and privacy
 
 | Access | Why |
