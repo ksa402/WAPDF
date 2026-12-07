@@ -239,13 +239,19 @@
     document.head.appendChild(style);
   }
 
-  /** state: ready, done or failed */
+  /** state: ready, busy, done or failed */
   function setButtonState(button, state) {
     if (!button) return;
     const texts = getLang();
-    const label = { ready: texts.downloadDirect, done: texts.downloaded, failed: texts.failed }[state];
+    const label = {
+      ready: texts.downloadDirect,
+      busy: `${pictureWords().busy}…`,
+      done: texts.downloaded,
+      failed: texts.failed,
+    }[state];
     button.dataset.state = state;
-    button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[state]}"/></svg><span></span>`;
+    button.disabled = state === 'busy';
+    button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[state] || ICONS.ready}"/></svg><span></span>`;
     button.querySelector('span').textContent = label;
   }
 
@@ -310,7 +316,41 @@
     return false;
   }
 
-  // اعتراض النقر اليدوي على بطاقة PDF أو غيرها (إن استلزم)
+  const fileJobs = new Set(); // files being fetched right now
+
+  /**
+   * Fetches the file and saves it ourselves, so one press is enough and "downloaded" appears only once the
+   * whole file is here. If that is not possible, WhatsApp's own command is used and nothing is claimed.
+   */
+  async function downloadFile(card) {
+    const rowId = card.closest('[data-id]')?.getAttribute('data-id') || '';
+    const own = card.parentElement?.querySelector('.custom-wa-dl-btn');
+    // WhatsApp may redraw the message while the file arrives
+    const button = () =>
+      (rowId &&
+        document.querySelector(`[data-id="${CSS.escape(rowId)}"] .custom-wa-dl-btn[data-kind="file"]`)) ||
+      own;
+    const key = rowId || card;
+    if (fileJobs.has(key)) return;
+    fileJobs.add(key);
+    setButtonState(button(), 'busy');
+
+    const result = rowId
+      ? await runPictureJob({ rowId, mode: 'document' }, () => {}).catch(() => ({ ok: false }))
+      : { ok: false };
+    if (result.ok) {
+      setButtonState(button(), 'done');
+      markDownloaded(card);
+    } else if (result.error === 'expired' || result.error === 'timeout') {
+      setButtonState(button(), 'failed');
+    } else {
+      const pressed = await downloadViaContextMenu(card);
+      setButtonState(button(), pressed ? 'ready' : 'failed');
+    }
+    fileJobs.delete(key);
+  }
+
+  // اعتراض النقر على بطاقة أي ملف: ينزل مباشرة بدون العارض
   document.addEventListener(
     'click',
     function (e) {
@@ -319,7 +359,7 @@
 
       while (target && target !== document.body) {
         if (isFileCard(target)) {
-          // our own fallback click: whoever sent it reports the result
+          // our own fallback click goes to WhatsApp
           if (target.dataset.ignoreClick) {
             delete target.dataset.ignoreClick;
             return;
@@ -327,23 +367,9 @@
           // a reply's preview only jumps to the original message
           if (target.closest('[data-testid="quoted-message"]')) return;
 
-          const button = target.parentElement?.querySelector('.custom-wa-dl-btn');
-          // WhatsApp itself downloads other files when they are pressed: just show it as done
-          if (options.showButton && !isPdfCard(target)) {
-            setButtonState(button, 'done');
-            markDownloaded(target);
-            return;
-          }
-
-          // PDFs (and every file when the button is hidden) skip the viewer
           e.stopPropagation();
           e.preventDefault();
-
-          // التنفيذ عبر القائمة المنسدلة
-          downloadViaContextMenu(target).then((ok) => {
-            setButtonState(button, ok ? 'done' : 'failed');
-            if (ok) markDownloaded(target);
-          });
+          downloadFile(target);
           return;
         }
         target = target.parentElement;
@@ -380,20 +406,14 @@
         const dlBtn = document.createElement('button');
         dlBtn.className = 'custom-wa-dl-btn';
         dlBtn.dataset.kind = 'file';
-        setButtonState(dlBtn, rememberOn && downloaded.has(messageId(btn)) ? 'done' : 'ready');
+        const id = messageId(btn);
+        setButtonState(dlBtn, fileJobs.has(id) ? 'busy' : rememberOn && downloaded.has(id) ? 'done' : 'ready');
         dlBtn.type = 'button';
 
-        dlBtn.onclick = async (e) => {
+        dlBtn.onclick = (e) => {
           e.preventDefault();
           e.stopPropagation();
-          if (dlBtn.disabled) return;
-
-          dlBtn.disabled = true;
-          // استخدام طريقة القائمة المنسدلة للتنزيل لجميع الملفات
-          const ok = await downloadViaContextMenu(btn);
-          setButtonState(dlBtn, ok ? 'done' : 'failed');
-          if (ok) markDownloaded(btn);
-          dlBtn.disabled = false;
+          downloadFile(btn);
         };
 
         const parent = btn.parentElement;

@@ -1,6 +1,6 @@
 {
   "name": "wapdf",
-  "version": "1.10.8",
+  "version": "1.10.9",
   "private": true,
   "scripts": {
     "format": "prettier --write src",

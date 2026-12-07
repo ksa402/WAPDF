@@ -147,12 +147,12 @@
    * WhatsApp deletes pictures from its servers after a few weeks; the phone still has them and uploads
    * them again when asked. The first try already asks once, so an old picture gets more time and more asks.
    */
-  async function fetchBlob(m) {
+  async function fetchBlob(m, patience) {
     const id = serial(m.id);
     let failure = null;
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
-        const blob = await withTimeout(wpp().chat.downloadMedia(id), attempt ? 45000 : 30000);
+        const blob = await withTimeout(wpp().chat.downloadMedia(id), patience || (attempt ? 45000 : 30000));
         if (blob) return blob;
       } catch (error) {
         failure = error;
@@ -207,10 +207,34 @@
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
 
+  const isExpired = (error) =>
+    /not found|media_not_found/i.test(String(error?.code || error?.message || error));
+
+  /** One file message: fetched in full first, then saved under its own name. */
+  async function saveDocument(job, rowId) {
+    const chat = await wpp().chat.getActiveChat();
+    const all = chat?.msgs?.getModelsArray ? chat.msgs.getModelsArray() : [];
+    const m = all.find((x) => serial(x.id) === rowId || plainId(x.id) === rowId);
+    if (!m || !m.mimetype) return post('RESULT', { job, ok: false, error: 'notFound' });
+    try {
+      // large files take a while
+      const blob = await fetchBlob(m, 180000);
+      if (!blob) return post('RESULT', { job, ok: false, error: 'download' });
+      const name = String(m.filename || '')
+        .replace(/[\\/:*?"<>|\x00-\x1f]/g, '_')
+        .trim();
+      save(blob, name || `${senderName(m)}_${stamp(m.t)}.${extension(blob, m)}`);
+      post('RESULT', { job, ok: true, time: m.t * 1000 });
+    } catch (error) {
+      post('RESULT', { job, ok: false, error: isExpired(error) ? 'expired' : 'download' });
+    }
+  }
+
   async function run(request) {
     const { job, rowId, expected } = request;
     if (!(await ready())) return post('RESULT', { job, ok: false, error: 'engine' });
     try {
+      if (request.mode === 'document') return await saveDocument(job, rowId);
       const found = await findAlbum(rowId, request.album ? expected : 1, request.album);
       if (found.error) return post('RESULT', { job, ok: false, error: found.error });
       const messages = found.messages;
