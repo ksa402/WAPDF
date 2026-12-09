@@ -732,8 +732,7 @@
 
   function addPictureButton(target, row, isAlbum) {
     // an album keeps its buttons in a box inside the bubble, so a redraw that drops the box brings them back
-    const group = isAlbum ? target.querySelector('[role="group"]') || target : null;
-    if (isAlbum ? group.querySelector(':scope > .custom-wa-dl-box') : target.dataset.hasCustomDl) return;
+    if (isAlbum ? target.querySelector('.custom-wa-dl-box') : target.dataset.hasCustomDl) return;
     target.dataset.hasCustomDl = 'true';
     const rowId = row.getAttribute('data-id');
     const words = pictureWords();
@@ -747,7 +746,15 @@
       const box = document.createElement('div');
       box.className = 'custom-wa-dl-box';
       box.append(...buttons);
-      group.appendChild(box);
+      // older WhatsApp wraps the album in a group; newer WhatsApp has only the grid of cells,
+      // so the box goes right under the grid. Never the whole row: that is as wide as the chat.
+      const group = target.querySelector('[role="group"]');
+      const grid = target.querySelector(CELL)?.parentElement;
+      const album = target.querySelector('[data-testid="media-album"], [data-testid="image-album"]');
+      const bubble = target.querySelector('[data-testid="msg-container"]');
+      if (group) group.appendChild(box);
+      else if (grid) grid.insertAdjacentElement('afterend', box);
+      else (album || bubble || target).appendChild(box);
       return;
     }
     // the picture sits in a block that WhatsApp redraws: put the button after the whole block
