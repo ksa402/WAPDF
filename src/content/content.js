@@ -763,6 +763,30 @@
       anchor.insertAdjacentElement('afterend', button);
       anchor = button;
     }
+    // a picture without a caption shows its time and ticks floating on its bottom corner;
+    // the button would sit under them, so make room below the button for them
+    const last = buttons[buttons.length - 1];
+    requestAnimationFrame(() => clearFloatingTime(last, row));
+    setTimeout(() => clearFloatingTime(last, row), 600);
+  }
+
+  function clearFloatingTime(button, row) {
+    if (!button.isConnected) return;
+    const box = button.getBoundingClientRect();
+    if (!box.height) return;
+    let top = Infinity;
+    for (const el of row.querySelectorAll('*')) {
+      if (el === button || button.contains(el) || el.contains(button)) continue;
+      if (getComputedStyle(el).position !== 'absolute') continue;
+      const r = el.getBoundingClientRect();
+      const overlaps = r.height && r.left < box.right && r.right > box.left && r.top < box.bottom && r.bottom > box.top;
+      // only things lower than the button's top edge: the time, not the picture above it
+      if (overlaps && r.top > box.top - 2) top = Math.min(top, r.top);
+    }
+    if (top === Infinity) return;
+    const current = parseFloat(button.style.marginBottom) || 0;
+    // the floating time moves down with the bottom of the bubble, by as much as the margin grows
+    button.style.marginBottom = `${current + Math.ceil(box.bottom - top) + 4}px`;
   }
 
   function injectPictureButtons(area) {
