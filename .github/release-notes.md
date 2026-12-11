@@ -1,6 +1,6 @@
 ## الجديد
 
-- إصلاح: زر «تنزيل الصورة» كان يغطي وقت الرسالة وعلامة الصح في الصور بدون تعليق؛ الآن الوقت يظهر تحت الزر مثل ملفات PDF.
+- إصلاح: زر «تنزيل الصورة» كان يغطي وقت الرسالة وعلامة الصح في الصورة المفردة؛ الآن يبقى الوقت على الصورة كما يعرضه واتساب، والزر تحتها.
 - نسخة **Firefox**: ملف `.xpi` تحت (و`-firefox.zip` نفسه لرفعه على متجر موزيلا). ولكروم وإيدج وبريف: ملف `.crx` موقّع.
 - إصلاح: في شكل واتساب الأحدث كانت أزرار الألبوم تظهر بعرض المحادثة كلها خارج الفقاعة؛ رجعت تحت الصور داخل الفقاعة بعرض الألبوم.
 - «تم التنزيل» لا يظهر الآن إلا بعد وصول الملف كاملاً وحفظه، وضغطة واحدة تكفي حتى لو كان الملف لم يُحمّل بعد في واتساب.
@@ -34,7 +34,7 @@
 
 ## What's new
 
-- Fixed: the "Download picture" button covered the message time and ticks on pictures without a caption; the time now sits below the button, as it does for PDF files.
+- Fixed: the "Download picture" button covered the message time and ticks on a single picture; the time now stays on the picture, as WhatsApp shows it, with the button below.
 - "Downloaded" now appears only after the whole file has arrived and been saved, and one press is enough even when WhatsApp has not loaded the file yet.
 - Downloading a file by pressing the file itself (Word, ZIP and so on) now turns its button green too.
 - Remembered downloads are now tracked per button: downloading an album as a zip turns only the zip button green, and downloading each picture turns only that button green.
